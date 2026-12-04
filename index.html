@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ngabi Descendants and Ascendants</title>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1ea;--ink:#14211c;--card:#fff;--green:#16352b;--brown:#9a4a1f;--line:#cfd6c8;--mut:#5b6b62}
+@media(prefers-color-scheme:dark){:root{--bg:#101a16;--ink:#e7ece4;--card:#182620;--green:#0b1e17;--brown:#e0925a;--line:#2c3f36;--mut:#9fb0a6}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--green);color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
+header svg{width:44px;height:44px;flex:none}
+h1,h2{font-family:Bitter,Georgia,serif;margin:0}h1{font-size:1.15rem;line-height:1.2}h2{font-size:1.2rem;margin:0 0 10px}
+main{max-width:640px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.92rem}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=checkbox]{width:auto}
+button{background:var(--brown);color:#fff;border:0;border-radius:6px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
+button.alt{background:transparent;color:var(--brown);border:1px solid var(--brown)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brown);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.msg{padding:10px;border-radius:6px;margin-top:10px;background:var(--bg);border:1px solid var(--line)}
+.err{color:#b3261e;font-weight:600}.mut{color:var(--mut);font-size:.88rem}
+nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}nav button{margin:0}
+.mem{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.mem img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--line)}
+video,canvas{width:100%;max-width:280px;border-radius:8px;background:#000;display:block}
+footer{text-align:center;padding:18px;color:var(--mut);font-size:.88rem}
+.hide{display:none}
+</style></head><body>
+<header>
+<svg viewBox="0 0 64 64" aria-label="Bushbuck"><circle cx="32" cy="32" r="31" fill="#9a4a1f"/><path d="M22 6c-4 8-1 15 4 20M42 6c4 8 1 15-4 20" stroke="#f1e7d2" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 28c0-4 6-6 12-6s12 2 12 6l-3 20c-1 5-5 8-9 8s-8-3-9-8z" fill="#c9783a"/><circle cx="26" cy="35" r="2.4" fill="#14211c"/><circle cx="38" cy="35" r="2.4" fill="#14211c"/><ellipse cx="32" cy="49" rx="4" ry="3" fill="#14211c"/><circle cx="25" cy="42" r="1.3" fill="#fff"/><circle cx="39" cy="42" r="1.3" fill="#fff"/></svg>
+<h1>Ngabi Descendants and Ascendants<br><span style="font-weight:400;font-size:.8rem">Engabi clan of Buganda &middot; members only</span></h1><button id="langBtn" class="alt" style="margin:0 0 0 auto;padding:6px 10px;color:#fff;border-color:#fff;flex:none">Luganda</button></header>
+<main>
+<section id="vAuth" class="hide"><h2>Sign in</h2>
+<p class="mut">This site is for members of the Ngabi clan. Create an account, then register your details for approval.</p>
+<label for="em">Email</label><input id="em" type="email" autocomplete="email">
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="6">
+<div class="row"><button id="bIn">Sign in</button><button id="bUp" class="alt">Create account</button></div>
+<button id="bReset" class="alt" style="margin-top:8px">Reset password</button>
+<div id="aMsg" class="msg err hide"></div></section>
+
+<section id="vReg" class="hide"><h2>Register as a Ngabi member</h2>
+<div id="vfy" class="msg err hide"><b>Verify your email first.</b> We sent a link to your email address. Tap it, then press the button below. Check Spam too.<br><button id="vfyOk">I have verified my email</button> <button class="alt" id="vfyRe">Send the link again</button></div>
+<div id="inApp" class="msg err hide">You opened this page inside another app (Facebook, Instagram or TikTok). Those often block the camera. Tap the three dots and choose "Open in browser" or "Open in Chrome".</div>
+<p class="mut">You must be 7 or older. All fields marked * are required. The admin approves every registration before you can see other members.</p>
+<div class="row"><div><label for="fn">First name *</label><input id="fn"></div><div><label for="ln">Last name</label><input id="ln"></div></div>
+<label for="clan">Clan name * (e.g. Lubega, Nabukenya, Yiga)</label><input id="clan" autocapitalize="words">
+<label for="other">Other names (optional)</label><input id="other">
+<div class="row"><div><label for="dob">Date of birth *</label><input id="dob" class="dd" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10"></div>
+<div><label for="gen">Gender *</label><select id="gen"><option value="">Choose</option><option>Male</option><option>Female</option></select></div></div>
+<label for="mar">Marital status *</label><select id="mar"><option value="">Choose</option><option>Single</option><option>Married</option><option>Divorced</option><option>Hope to get married soon</option><option>Wish not to say</option></select>
+<h2 style="margin-top:18px">Parents</h2>
+<label for="fa">Father's name</label><input id="fa">
+<label for="faP">Father's photo (optional)</label><input id="faP" type="file" accept="image/*">
+<label for="fac">Father's clan name</label><input id="fac">
+<label for="gfc">Grandfather's clan name (father's father)</label><input id="gfc">
+<label for="gfn">Grandfather's name (father's father)</label><input id="gfn">
+<label for="gmn">Grandmother's name (father's mother), optional</label><input id="gmn">
+<label><input type="checkbox" id="faLive" checked> Father is alive</label>
+<label for="mo">Mother's name</label><input id="mo">
+<label for="moP">Mother's photo (optional)</label><input id="moP" type="file" accept="image/*">
+<label><input type="checkbox" id="moLive" checked> Mother is alive</label>
+<h2 style="margin-top:18px">Children</h2><div id="kids"></div><button class="alt" id="addKid">Add child</button>
+<h2 style="margin-top:18px">Siblings</h2><div id="sibs"></div><button class="alt" id="addSib">Add sibling</button>
+<h2 style="margin-top:18px">Contact</h2>
+<label for="ph">Phone (optional)</label><input id="ph" type="tel" inputmode="tel" placeholder="+256 7XX XXX XXX or 07XX XXX XXX"><p class="mut">The site checks the number format. The admin removes fake numbers.</p>
+<label for="ad">Address</label><input id="ad">
+<label><input type="checkbox" id="adPub"> Show my address to registered clan members (private by default)</label>
+<h2 style="margin-top:18px">Sub-clan chief</h2>
+<label><input type="checkbox" id="isCh"> I am the chief (Ow'essiga or Ow'omutuba) of a sub-clan</label>
+<div id="chBox" class="hide"><p class="mut">The admin verifies chiefs before they appear. Chief contacts are visible to all registered members.</p>
+<label for="csub">Sub-clan name * (e.g. Kagugube)</label><input id="csub">
+<label for="cseat">Seat (obutaka)</label><input id="cseat">
+<label for="ccounty">County (essaza)</label><input id="ccounty">
+<label for="cph">Public phone</label><input id="cph" type="tel">
+<label for="cem">Public email</label><input id="cem" type="email"></div>
+<h2 style="margin-top:18px">Face photo *</h2>
+<p class="mut">Taken live with your camera. This prevents duplicate and fake accounts.</p>
+<video id="vid" playsinline muted class="hide"></video><canvas id="cv" width="320" height="320" class="hide"></canvas>
+<button class="alt" id="bCam">Open camera</button><button id="bSnap" class="hide">Take photo</button>
+<button class="alt hide" id="bCamApp">Use my phone's camera app instead</button><input id="camFile" type="file" accept="image/*" capture="user" class="hide">
+<div id="rMsg" class="msg hide"></div>
+<label style="font-weight:400"><input type="checkbox" id="consent"> I agree that my details, including my photo, are kept in the Ngabi clan register and shown to other approved clan members as explained here: contacts and address stay private unless I allow them, and my children are shown only to members I approve. If I am under 18, my parent or guardian agrees.</label>
+<button id="bSave">Submit registration</button></section>
+
+<div id="vApp" class="hide">
+<nav><button data-t="tMe">My profile</button><button data-t="tDir" class="alt">Clan members</button><button data-t="tChief" class="alt">Chiefs</button><button data-t="tStr" class="alt">Clan structure</button><button data-t="tMeet" class="alt">Meetings</button><button data-t="tDon" id="nDon" class="alt hide">Donate</button><button data-t="tReq" id="nReq" class="alt hide">Requests</button><button data-t="tFam" id="nFam" class="alt hide">Family line</button><button data-t="tAnn" id="nAnn" class="alt hide">Announcements</button><button data-t="tLine" id="nLine" class="alt hide">My line</button><button data-t="tAdm" id="nAdm" class="alt hide">Admin</button><button id="bOut" class="alt">Sign out</button></nav>
+<section id="tMe"></section><section id="tDir" class="hide"></section><section id="tChief" class="hide"></section><section id="tStr" class="hide"></section><section id="tMeet" class="hide"></section><section id="tDon" class="hide"></section><section id="tReq" class="hide"></section><section id="tFam" class="hide"></section><section id="tAnn" class="hide"></section><section id="tLine" class="hide"></section><section id="tAdm" class="hide"></section></div>
+</main>
+<footer>Built by Yiga Kaluuma Farouk<br>Enquiries: <a id="contact" href="#" style="color:var(--brown)"></a></footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== SETTINGS: edit these =====
+const FB={apiKey:"AIzaSyCSfjk4yEEA4i6Oj7TGcxtihaQpMHghF_Q",authDomain:"ngabi-clan.firebaseapp.com",projectId:"ngabi-clan",appId:"1:382030269609:web:2c6b35622441ec34e6adb8"};
+const ADMIN_EMAIL="fyiga72@gmail.com";   // admin account (must also be changed in firestore.rules)
+const CONTACT_EMAIL="fyiga72@gmail.com"; // shown in footer for enquiries; change any time
+// ================================
+const NAMES=`Bukenya Nabukenya Nabukekenyi Lubega Nalubega Yiga Iga Nayiga Namuyiga Matovu Namatovu Muyomba Namuyomba Mirimu Namirimu Kasozi Nabukeera Muwonge Namaganda Mulindwa Nakacwa Ssemaganda Nakanwagi Kamoga Nanjala Jjengo Jengo Nabiryo Kagugube Nabunje Lubyayi Ndibalekera Wamala Lwensisi Katugga Kaluuma Mateega Ssebyala Seeguya Muliika Mukumbya Ssagala Lubadde Lubogo Kasana Kabito Mpuga Mbazzi Ssejulu Kasaanya Katalo Njuka Ssemuganyi Ssemaganye Bbomboka Saka Bwende Kiwana Ssekkadde Lubandi Musanje Kitasse Mwero Kisuule Ssemuddu Ssebayanja Nsibambi Ssemugenyi Kyaluzzi Muwemba Migga Ssekanwagi Mujunza Talaga Nnakabanja Nnamirembe Mirembe Tebasubwa Basubwa Nakibwende Kannyana Nantengolola Kasumba Kayaga Kayitamu Kindi Kulabako Kyamulabi Kyokisa Maasombira Nabayunga Nabitandikwa Nakayala Nakimbutuggu Nakamoga Nakasiita Nalwanga Namugumya Namulindwa Namunina Namuwonge Namuyise Nankumbi Nantanda Nansamba Nassaka Zankumbi Ndibaleekera`.split(/\s+/);
+const BLOCKED=["nsamba","ssewanyana","wannyana"]; // reserved for the clan head's family
+// Sound-based key: forgives double letters, o/u and e/i swaps, j/g, c/k/ch spelling slips
+const key=s=>s.toLowerCase().replace(/[^a-z]/g,"").replace(/ch|c|q/g,"k").replace(/j/g,"g").replace(/o/g,"u").replace(/e/g,"i").replace(/y/g,"i").replace(/(.)\1+/g,"$1").replace(/^n+(?=[a-z]{4})/,m=>m).replace(/h/g,"");
+function lev(a,b){const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]}
+const KEYS=NAMES.map(n=>[n,key(n)]);
+function matchClan(x){x=(x||"").trim();if(!x)return null;const k=key(x);if(k.length<2)return null;
+ let best=null,bd=9;for(const[n,nk]of KEYS){const d=lev(k,nk),lim=nk.length<=4?0:nk.length<=9?1:2;if(d<=lim&&d<bd){bd=d;best=n}}return best}
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function dlg(o){return new Promise(res=>{const ov=document.createElement("div");ov.id="dlg";ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:99";
+ const bx=document.createElement("div");bx.style.cssText="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;max-width:420px;width:100%;max-height:90vh;overflow:auto";
+ bx.innerHTML='<p id="dlgMsg" style="margin:0 0 8px;white-space:pre-wrap"></p>'+(o.select?'<select id="dlgSel" style="margin-bottom:8px">'+o.select.map(x=>'<option>'+esc(x)+'</option>').join("")+'</select>':"")+(o.input?'<input id="dlgIn" style="margin-bottom:8px">':"")+(o.area?'<textarea id="dlgTa" rows="3" placeholder="Details (optional)" style="margin-bottom:8px"></textarea>':"")+'<div class="row"><button id="dlgOk">'+(o.ok||"OK")+'</button>'+(o.cancel?'<button class="alt" id="dlgNo">Cancel</button>':"")+'</div>';
+ ov.append(bx);document.body.append(ov);$("dlgMsg").textContent=o.msg;window.__lastDlg=o.msg;
+ const done=ok=>{const v={ok,value:$("dlgIn")?$("dlgIn").value:"",select:$("dlgSel")?$("dlgSel").value:"",area:$("dlgTa")?$("dlgTa").value:""};ov.remove();res(v)};
+ $("dlgOk").onclick=()=>done(true);if($("dlgNo"))$("dlgNo").onclick=()=>done(false);
+ const f=$("dlgIn")||$("dlgTa");if(f)f.focus()})}
+const dlgAlert=m=>dlg({msg:m});
+const dlgConfirm=async m=>(await dlg({msg:m,cancel:true})).ok;
+const dlgPrompt=async m=>{const r=await dlg({msg:m,input:true,cancel:true});return r.ok?r.value:null};
+const saveFile=(text,name,type)=>{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+const parseDob=t=>{const m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec((t||"").trim());if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3],dt=new Date(y,mo-1,d);if(dt.getFullYear()!=y||dt.getMonth()!=mo-1||dt.getDate()!=d||y<1900||dt>new Date())return null;return m[3]+"-"+m[2]+"-"+m[1]};
+const fmtP=t=>t?t.split("-").reverse().join("/"):"";
+const bornTxt=d=>d.dob&&(Date.now()-new Date(d.dob))/31557600000<18?d.dob.slice(0,4):fmtD(d.dob);
+const fmtD=i=>i?i.split("-").reverse().join("/"):"-";
+document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("dd")){let v=t.value.replace(/\D/g,"").slice(0,8);if(v.length>4)v=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);else if(v.length>2)v=v.slice(0,2)+"/"+v.slice(2);t.value=v}});
+const relKey=(a,b)=>{const x=key(a),y=key(b);return x?x+(y?"|"+y:""):""};
+const normPhone=raw=>{let t=(raw||"").trim();if(!t)return{ok:true,phone:""};
+ t=t.replace(/[\s\-().]/g,"");
+ if(t.startsWith("00"))t="+"+t.slice(2);
+ else if(/^0\d{9}$/.test(t))t="+256"+t.slice(1);
+ else if(/^256\d{9}$/.test(t))t="+"+t;
+ else if(/^7\d{8}$/.test(t))t="+256"+t;
+ if(!/^\+[1-9]\d{7,14}$/.test(t))return{ok:false};
+ const d=t.slice(1);
+ if(/^(\d)\1+$/.test(d.slice(-8)))return{ok:false};
+ if(/0123456|1234567|2345678|3456789|9876543|8765432/.test(d))return{ok:false};
+ if(t.startsWith("+256")&&!/^\+256[347]\d{8}$/.test(t))return{ok:false};
+ return{ok:true,phone:t}};
+
+const LANG0=(()=>{try{return localStorage.getItem("lang")||"en"}catch(e){return"en"}})();
+const LG={"Ngabi Descendants and Ascendants": "Ngabi: Ezzadde n'Abajjajja", "Engabi clan of Buganda · members only": "Ekika ky'Engabi eky'e Buganda · bammemba bokka", "Built by Yiga Kaluuma Farouk": "Kyakolebwa Yiga Kaluuma Farouk", "Enquiries:": "Okubuuza:", "My profile": "Ebyange", "Clan members": "Bammemba b'ekika", "Chiefs": "Abataka", "Clan structure": "Enzimba y'ekika", "Meetings": "Enkiiko", "Donate": "Wagira", "Requests": "Okusaba", "Family line": "Olunyiriri lw'ekika", "Announcements": "Ebirango", "My line": "Olunyiriri lwange", "Sign out": "Fuluma", "Sign in": "Yingira", "Create account": "Tonda akaawunti", "Reset password": "Ddamu okuteekawo ekigambo ekyama", "Password": "Ekigambo ekyama", "This site is for members of the Ngabi clan. Create an account, then register your details for approval.": "Omukutu guno gwa bammemba b'ekika kya Ngabi bokka. Tonda akaawunti, olwo owandiise ebikukwatako okukkirizibwa.", "Register as a Ngabi member": "Weewandiise nga memba wa Ngabi", "You must be 7 or older. All fields marked * are required. The admin approves every registration before you can see other members.": "Olina okuba n'emyaka 7 oba okusingawo. Ebifo ebiriko * byetaagisa. Admin akkiriza buli kwewandiisa nga tonnalaba bammemba abalala.", "First name *": "Erinnya erisooka *", "Last name": "Erinnya ery'enkomerero", "Clan name * (e.g. Lubega, Nabukenya, Yiga)": "Erinnya ly'ekika * (okugeza Lubega, Nabukenya, Yiga)", "Other names (optional)": "Amannya amalala (si kyetaagisa)", "Date of birth *": "Olunaku lw'ozaaliddwako *", "Date of birth": "Olunaku lw'ozaaliddwako", "Gender *": "Musajja oba Mukazi *", "Male": "Musajja", "Female": "Mukazi", "Choose": "Londa", "Marital status *": "Embeera y'obufumbo *", "Marital status": "Embeera y'obufumbo", "Single": "Si mufumbo", "Married": "Mufumbo", "Divorced": "Mwawukanye", "Hope to get married soon": "Nsuubira okufumbirwa oba okuwasa mangu", "Wish not to say": "Njagala butagamba", "Parents": "Abazadde", "Father's name": "Erinnya lya Taata", "Father's photo (optional)": "Ekifaananyi kya Taata (si kyetaagisa)", "Father's clan name": "Ekika kya Taata", "Grandfather's clan name (father's father)": "Ekika kya Jjajja (kitaawe wa Taata)", "Grandfather's name (father's father)": "Erinnya lya Jjajja (kitaawe wa Taata)", "Grandmother's name (father's mother), optional": "Erinnya lya Jjajja omukazi (maama wa Taata), si kyetaagisa", "Father is alive": "Taata mulamu", "Mother's name": "Erinnya lya Maama", "Mother's photo (optional)": "Ekifaananyi kya Maama (si kyetaagisa)", "Mother is alive": "Maama mulamu", "Children": "Abaana", "Add a child": "Yongerako omwana", "Add child": "Yongerako omwana", "Child name": "Erinnya ly'omwana", "Child name *": "Erinnya ly'omwana *", "Child date of birth": "Olunaku omwana lwe yazaalibwa", "Child photo (optional)": "Ekifaananyi ky'omwana (si kyetaagisa)", "Siblings": "Baganda bange", "Add sibling": "Yongerako muganda wo", "Sibling name": "Erinnya lya muganda wo", "Same father and mother": "Taata omu ne Maama omu", "Same father, different mother": "Taata omu, Maama mulala", "Same mother, different father": "Maama omu, Taata mulala", "Brother": "Muganda wange (musajja)", "Sister": "Mwannyinaze", "Contact": "Engeri y'okukubaako", "Phone (optional)": "Essimu (si kyetaagisa)", "Phone": "Essimu", "Address": "Ekifo w'obeera", "Contact email": "Email y'okukubaako", "Show my address to registered clan members (private by default)": "Laga abammemba abeewandiisa ekifo w'obeera (kya kyama bulijjo)", "Show my address to registered clan members": "Laga abammemba abeewandiisa ekifo w'obeera", "Show my phone and email to all registered members": "Laga bammemba bonna abeewandiisa essimu ne email yange", "If unticked, members must request it and you accept or reject.": "Bw'otosuza kabokisi, bammemba balina okukusaba, naawe n'okkiriza oba n'ogaana.", "Sub-clan chief": "Omukulembeze w'essiga", "I am the chief (Ow'essiga or Ow'omutuba) of a sub-clan": "Nze mukulu (Ow'essiga oba Ow'omutuba) ow'ekika ekitono", "Sub-clan name * (e.g. Kagugube)": "Erinnya ly'essiga * (okugeza Kagugube)", "Seat (obutaka)": "Obutaka", "County (essaza)": "Essaza", "County": "Essaza", "Public phone": "Essimu eri mu lwatu", "Public email": "Email eri mu lwatu", "The admin verifies chiefs before they appear. Chief contacts are visible to all registered members.": "Admin akakasa abataka nga tebannalabika. Engeri y'okubakubaako erabibwa bammemba bonna abeewandiisa.", "Face photo *": "Ekifaananyi ky'amaaso *", "Face photo": "Ekifaananyi ky'amaaso", "Taken live with your camera. This prevents duplicate and fake accounts.": "Kiggyibwa butereevu ne kamera yo. Kino kiziyiza akaawunti ez'obulimba n'eziddiŋŋana.", "Open camera": "Ggulawo kamera", "Take photo": "Kuba ekifaananyi", "Use my phone's camera app instead": "Mmala nkozese kamera y'essimu yange", "Take your face photo with the camera.": "Kuba ekifaananyi ky'amaaso ne kamera.", "Submit registration": "Weereza okwewandiisa", "Edit my profile": "Kyusa ebyange", "My children": "Abaana bange", "Save": "Tereka", "Cancel": "Sazaamu", "Passed away": "Yafa", "Approved": "Kikkirizibbwa", "Waiting for approval": "Kirindiridde okukkirizibwa", "Rejected": "Kigaaniddwa", "(you)": "(ggwe)", "You are registered and approved.": "Weewandiisa era okkirizibbwa.", "Your closest relatives (same grandfather and grandmother):": "Ab'oluganda lwo ab'okumpi (Jjajja omu ne Jjajja omukazi omu):", "No relatives found yet. They appear when family members register.": "Tewannabaawo ab'oluganda abalabise. Bajja kulabika ab'omu maka bwe beewandiisa.", "Add your grandfather's name (and your grandmother's if you know it) in Edit my profile to find your closest relatives.": "Yongerako erinnya lya jjajja wo (ne jjajja wo omukazi bw'omumanyi) mu Kyusa ebyange okulaba ab'oluganda lwo ab'okumpi.", "Search by name or clan": "Noonya erinnya oba ekika", "Request phone and email": "Saba essimu ne email", "Request address": "Saba ekifo w'obeera", "Request to see children": "Saba okulaba abaana", "Report this profile": "Tegeeza ku muntu ono", "No address added.": "Tewali kifo kyateekebwawo.", "Request declined.": "Okusaba kugaaniddwa.", "Request sent.": "Okusaba kutumiddwa.", "No pending requests.": "Tewali kusaba okulindiridde.", "People who can see your details": "Abantu abayinza okulaba ebikwatako", "Accept": "Kkiriza", "Reject": "Ggaana", "Stop sharing": "Kikomye okukigabana", "Undo": "Ddamu", "Link your father so the clan can see the line from your oldest registered ancestor down to the youngest.": "Gatta Taata wo ekika kirabe olunyiriri okuva ku jjajja asinga obukulu eyeewandiisa okutuuka ku muto asinga.", "My father is": "Taata wange ye", "Choose a registered member": "Londa memba eyeewandiisa", "Ask him to confirm": "Musabe akakase", "Cancel request": "Sazaamu okusaba", "Your line": "Olunyiriri lwo", "Your father:": "Taata wo:", "(confirmed)": "(kikakasiddwa)", "Say you are their father": "Bagamba nti ggwe kitaabwe", "Confirm": "Kakasa", "Waiting for a chief or the admin": "Kirindiridde Omutaka oba Admin", "Use this when the father is deceased or cannot confirm.": "Kozesa kino Taata bw'aba yafa oba nga tayinza kukakasa.", "Remove": "Ggyawo", "says father is": "agamba nti kitaawe ye", "to confirm that he is your father.": "akakase nti ye kitaawo.", "Waiting for": "Kirindirira", "Make an announcement": "Kola ekirango", "What is it about?": "Kikwata ki?", "A passing": "Okufa", "A birth": "Okuzaalibwa", "A marriage": "Obufumbo", "Other clan news or event": "Amawulire amalala ag'ekika", "Registered member": "Memba eyeewandiisa", "Not registered (type the name below)": "Si mwewandiise (wandiika erinnya wansi)", "Name, if not registered": "Erinnya, bwe kiba nga tebamwewandiise", "Title *": "Omutwe *", "Date": "Olunaku", "Details (optional)": "Ebisingawo (si kyetaagisa)", "Send announcement": "Weereza ekirango", "Waiting for confirmation": "Kirindiridde okukakasibwa", "Your announcements": "Ebirango byo", "In memoriam": "Okujjukira abaafa", "Clan news": "Amawulire g'ekika", "No confirmed announcements yet.": "Tewannabaawo birango bikakasiddwa.", "Another chief or the admin must confirm your own announcement.": "Omutaka omulala oba Admin alina okukakasa ekirango kyo.", "Any member can announce a passing, a birth, a marriage or clan news. The admin or a chief confirms it before everyone sees it. Posts by the admin, and news, births and marriages posted by chiefs, show straight away.": "Memba yenna asobola okulanga okufa, okuzaalibwa, obufumbo oba amawulire g'ekika. Admin oba Omutaka akikakasa ng'abantu bonna tebannakiraba. Ebirango bya Admin, n'amawulire, okuzaalibwa n'obufumbo ebiteekebwa Abataka, birabika amangu ago.", "Clan meetings": "Enkiiko z'ekika", "Post meeting": "Teeka olukiiko", "Meeting title *": "Omutwe gw'olukiiko *", "Date and time *": "Olunaku n'essaawa *", "Place *": "Ekifo *", "No upcoming meetings.": "Tewali nkiiko ziri mu maaso.", "Post meetings called by the clan head or chiefs, as announced in Buganda kingdom records.": "Teeka enkiiko ezikubiddwa omukulu w'ekika oba Abataka, nga bwe zirangibwa mu bitabo bya Bwakabaka bwa Buganda.", "Support the Ngabi clan site and activities. You can give in any currency.": "Naanyisa omukutu gw'ekika kya Ngabi n'emirimu gyakyo. Osobola okuwaayo mu ssente yonna.", "Payment details will be announced soon.": "Ebikwata ku kusasula bijja kulangibwa mangu.", "Clan chiefs": "Abataka b'ekika", "No chiefs have been verified yet.": "Tewannabaawo bataka bakakasiddwa.", "Essiga (head)": "Essiga (omukulu)", "How the lines are organised": "Engeri enyiriri gye zitegekeddwamu", "Naming customs (emizizo)": "Emizizo mu kuwa amannya", "Fill in all fields marked *.": "Jjuza ebifo byonna ebiriko *.", "Enter a first name and clan name.": "Wandiika erinnya erisooka n'ekika.", "Type your date of birth as DD/MM/YYYY, for example 21/05/2000.": "Wandiika olunaku lw'ozaaliddwako nga DD/MM/YYYY, okugeza 21/05/2000.", "Please tick the agreement box before submitting.": "Nsaba osuze akabokisi k'okukkiriza nga tonnaweereza.", "Verify your email first.": "Tandika okakase email yo.", "Verify your email first, then submit again.": "Tandika okakase email yo, olwo oddemu oweereze.", "Email verified. You can submit your registration now.": "Email ekakasiddwa. Kati osobola okuweereza okwewandiisa.", "I have verified my email": "Nkakasizza email yange", "Send the link again": "Ddamu oweereze link", "We sent a link to your email address. Tap it, then press the button below. Check Spam too.": "Tukuweerezza link ku email yo. Gikwate, olwo otinye akabonero wansi. Laba ne mu Spam.", "That phone number does not look valid. Use +256 7XX XXX XXX or 07XX XXX XXX, or leave it empty.": "Namba y'essimu eyo erabika nga si ntuufu. Kozesa +256 7XX XXX XXX oba 07XX XXX XXX, oba gireke nga njereere.", "Members must be 7 years or older.": "Bammemba balina okuba n'emyaka 7 oba okusingawo.", "That name is reserved for the clan head's family. Enter your own clan name.": "Erinnya eryo literekeddwa ab'ennyumba y'omukulu w'ekika. Wandiika erinnya ly'ekika kyo.", "Password reset email sent.": "Email y'okuddamu okuteekawo ekigambo ekyama etumiddwa.", "Enter your email first.": "Tandika owandiike email yo.", "Saved.": "Kiterekeddwa.", "Choose your father from the list.": "Londa Taata wo mu lukalala.", "Enter the child's name.": "Wandiika erinnya ly'omwana.", "Type the date as DD/MM/YYYY.": "Wandiika olunaku nga DD/MM/YYYY.", "Available after the admin approves your registration.": "Kirabika oluvannyuma lwa admin okukkiriza okwewandiisa kwo.", "You can see other members after the admin approves your registration.": "Osobola okulaba bammemba abalala oluvannyuma lwa admin okukkiriza okwewandiisa kwo.", "You can see meetings after the admin approves your registration.": "Osobola okulaba enkiiko oluvannyuma lwa admin okukkiriza okwewandiisa kwo.", "You can see the chiefs after the admin approves your registration.": "Osobola okulaba abataka oluvannyuma lwa admin okukkiriza okwewandiisa kwo.", "Add to my line": "Yongerako ku lunyiriri lwange", "Register the members of your line. Photos are optional.": "Wandiisa bammemba b'olunyiriri lwo. Ebifaananyi si byetaagisa.", "No children added yet.": "Tewannabaawo baana bateekeddwawo.", "No children registered.": "Tewali baana bawandiisiddwa.", "Only members you approve can see your children. Only the admin can delete a child or undo \"passed away\".": "Bammemba bokka b'okkiriza be basobola okulaba abaana bo. Admin yekka y'asobola okuggyawo omwana oba okuddamu \"yafa\".", "Mark as passed away": "Teeka nti yafa"};
+const LGP=[["^Requests \\((\\d+)\\)$", "Okusaba ($1)"], ["^Family line \\((\\d+)\\)$", "Olunyiriri lw'ekika ($1)"], ["^Admin \\((\\d+)\\)$", "Admin ($1)"], ["^Reports \\((\\d+)\\)$", "Alipoota ($1)"]].map(([r,v])=>[new RegExp(r),v]);
+const lgOf=t=>{if(LG[t])return LG[t];for(const[r,v]of LGP)if(r.test(t))return t.replace(r,v);return null};
+function xlate(root){if(LANG0!="lg"||!root)return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];let n;while(n=w.nextNode())list.push(n);
+ for(const n of list){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))continue;const raw=n.nodeValue,t=raw.trim();if(!t)continue;const r=lgOf(t);
+  if(r&&r!==t){if(p.nodeName=="OPTION"&&!p.hasAttribute("value"))p.setAttribute("value",t);n.nodeValue=raw.replace(t,r)}}
+ if(root.querySelectorAll)[...(root.matches&&root.matches("[placeholder],[aria-label]")?[root]:[]),...root.querySelectorAll("[placeholder],[aria-label]")].forEach(e=>["placeholder","aria-label"].forEach(a=>{const v=e.getAttribute(a);if(v){const r=lgOf(v);if(r)e.setAttribute(a,r)}}))}
+function startLang(){document.documentElement.lang=LANG0=="lg"?"lg":"en";const b=$("langBtn");b.textContent=LANG0=="lg"?"English":"Luganda";
+ b.onclick=()=>{try{localStorage.setItem("lang",LANG0=="lg"?"en":"lg")}catch(e){}location.reload()};
+ if(LANG0!="lg")return;
+ new MutationObserver(ms=>{for(const m of ms){m.addedNodes.forEach(n=>{if(n.nodeType==1)xlate(n);else if(n.nodeType==3&&n.parentNode&&n.parentNode.nodeType==1)xlate(n.parentNode)});if(m.type=="characterData"&&m.target.parentNode&&m.target.parentNode.nodeType==1)xlate(m.target.parentNode)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+ xlate(document.body)}
+firebase.initializeApp(FB);const auth=firebase.auth(),db=firebase.firestore();
+$("contact").textContent=CONTACT_EMAIL;$("contact").href="mailto:"+CONTACT_EMAIL;
+db.collection("public").doc("contact").get().then(z=>{const e=(z.data()||{}).email;if(e){$("contact").textContent=e;$("contact").href="mailto:"+e}}).catch(()=>{});
+let me=null,photo="",stream=null;
+const views=["vAuth","vReg","vApp"],show=v=>views.forEach(x=>$(x).classList.toggle("hide",x!==v));
+const say=(id,t,e)=>{const el=$(id);el.textContent=t;el.classList.remove("hide");el.classList.toggle("err",!!e)};
+$("bIn").onclick=()=>auth.signInWithEmailAndPassword($("em").value,$("pw").value).catch(e=>say("aMsg",e.message,1));
+$("bUp").onclick=()=>auth.createUserWithEmailAndPassword($("em").value,$("pw").value).then(c=>c.user.sendEmailVerification()).catch(e=>say("aMsg",e.message,1));
+$("bReset").onclick=()=>$("em").value?auth.sendPasswordResetEmail($("em").value).then(()=>say("aMsg","Password reset email sent.")).catch(e=>say("aMsg",e.message,1)):say("aMsg","Enter your email first.",1);
+$("bOut").onclick=()=>auth.signOut();
+function resetReg(){
+ document.querySelectorAll("#vReg input,#vReg textarea").forEach(i=>{if(i.type=="checkbox")i.checked=(i.id=="faLive"||i.id=="moLive");else if(i.type!="button")i.value=""});
+ document.querySelectorAll("#vReg select").forEach(x=>x.selectedIndex=0);
+ document.querySelectorAll(".kid,.sib").forEach(r=>r.remove());
+ $("chBox").classList.add("hide");photo="";
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ ["vid","cv"].forEach(i=>$(i).classList.add("hide"));$("bSnap").classList.add("hide");$("rMsg").classList.add("hide")}
+auth.onAuthStateChanged(async u=>{me=u;if(!u){resetReg();$("pw").value="";mine=null;return show("vAuth")}
+ const s=await db.collection("members").doc(u.uid).get();s.exists?(show("vApp"),tab("tMe"),profile(s.data())):(resetReg(),show("vReg"),$("vfy").classList.toggle("hide",!!u.emailVerified))});
+$("vfyOk").onclick=async()=>{try{await me.reload();await me.getIdToken(true)}catch(e){}if(me.emailVerified){$("vfy").classList.add("hide");say("rMsg","Email verified. You can submit your registration now.")}else dlgAlert("Not verified yet. Open the email from Firebase, tap the link, then press this button again.")};
+$("vfyRe").onclick=()=>me.sendEmailVerification().then(()=>dlgAlert("Link sent. Check your inbox and Spam.")).catch(e=>dlgAlert(e.message));
+// dynamic lists
+const kid=()=>{const d=document.createElement("div");d.className="row kid";d.innerHTML='<input placeholder="Child name"><input class="dd" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="Child date of birth"><input type="file" accept="image/*" aria-label="Child photo (optional)">';$("kids").append(d)};
+const sib=()=>{const d=document.createElement("div");d.className="row sib";d.innerHTML='<input placeholder="Sibling name"><select><option>Same father and mother</option><option>Same father, different mother</option><option>Same mother, different father</option></select><select><option>Brother</option><option>Sister</option></select>';$("sibs").append(d)};
+$("addKid").onclick=kid;$("addSib").onclick=sib;
+// camera (live capture only, no gallery)
+const camHelp=e=>{const n=e&&e.name;
+ if(n=="NotAllowedError"||n=="SecurityError")return"Camera access is blocked. Tap the lock icon next to the web address (or the menu, then Site settings), set Camera to Allow, then reload the page. In the Ngabi app: phone Settings, Apps, Ngabi Descendants, Permissions, Camera.";
+ if(n=="NotFoundError"||n=="OverconstrainedError")return"No camera was found on this phone.";
+ if(n=="NotReadableError"||n=="AbortError")return"The camera is being used by another app. Close other apps that use the camera and try again.";
+ return"The camera could not start in this browser."};
+const camFallback=msg=>{say("rMsg",msg+" You can take the photo with your phone's camera app instead.",1);$("bCamApp").classList.remove("hide")};
+$("bCam").onclick=async()=>{
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return camFallback("This browser cannot open the camera inside the page.");
+ let s=null,err=null;
+ for(const c of [{video:{facingMode:"user"}},{video:true}]){try{s=await navigator.mediaDevices.getUserMedia(c);break}catch(e){err=e;if(e.name=="NotAllowedError"||e.name=="SecurityError")break}}
+ if(!s)return camFallback(camHelp(err));
+ stream=s;$("vid").srcObject=s;$("vid").classList.remove("hide");$("rMsg").classList.add("hide");
+ const pl=$("vid").play();if(pl&&pl.catch)pl.catch(()=>{});
+ $("bSnap").classList.remove("hide")};
+$("bCamApp").onclick=()=>$("camFile").click();
+$("camFile").onchange=async()=>{const f=$("camFile").files[0];if(!f)return;photo=await small(f);const im=new Image();im.onload=()=>{$("cv").getContext("2d").drawImage(im,0,0,320,320);$("cv").classList.remove("hide")};im.src=photo;$("vid").classList.add("hide");$("rMsg").classList.add("hide");if(stream)stream.getTracks().forEach(t=>t.stop())};
+if(/FBAN|FBAV|Instagram|TikTok|musical_ly|Snapchat|Line\//i.test(navigator.userAgent))$("inApp").classList.remove("hide");
+$("bSnap").onclick=()=>{const v=$("vid"),c=$("cv"),s=Math.min(v.videoWidth,v.videoHeight);c.getContext("2d").drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,320,320);photo=c.toDataURL("image/jpeg",.6);c.classList.remove("hide");v.classList.add("hide");stream.getTracks().forEach(t=>t.stop());$("bSnap").classList.add("hide")};
+$("bSave").onclick=async()=>{
+ if(!me.emailVerified){try{await me.reload()}catch(e){}if(!me.emailVerified){$("vfy").classList.remove("hide");return say("rMsg","Verify your email first, then submit again.",1)}}
+ try{await me.getIdToken(true)}catch(e){}
+ const g=id=>$(id).value.trim(),clan=g("clan"),dob=parseDob(g("dob"));
+ if(!dob)return say("rMsg","Type your date of birth as DD/MM/YYYY, for example 21/05/2000.",1);
+ if(!g("fn")||!clan||!dob||!g("gen")||!g("mar"))return say("rMsg","Fill in all fields marked *.",1);
+ if(!photo)return say("rMsg","Take your face photo with the camera.",1);
+ const ph=normPhone(g("ph"));if(!ph.ok)return say("rMsg","That phone number does not look valid. Use +256 7XX XXX XXX or 07XX XXX XXX, or leave it empty.",1);
+ if(!$("consent").checked)return say("rMsg","Please tick the agreement box before submitting.",1);
+ const age=(Date.now()-new Date(dob))/31557600000;if(age<7)return say("rMsg","Members must be 7 years or older.",1);
+ if(BLOCKED.includes(key(clan))||BLOCKED.some(b=>key(b)==key(clan)))return say("rMsg","That name is reserved for the clan head's family. Enter your own clan name.",1);
+ const m=matchClan(clan),mf=matchClan(g("fac")),mg=matchClan(g("gfc"));
+ let status="pending",why="Clan name not recognised. The admin will check it against your father's and grandfather's clan names.";
+ if(m)why="Clan name recognised as "+m+". Waiting for admin approval.";else if(mf||mg)why="Matched through your "+(mf?"father's":"grandfather's")+" clan name ("+(mf||mg)+"). Waiting for admin approval.";
+ if(age<18)why+=" Members under 18 are approved by the admin with a parent or guardian.";
+ const isCh=$("isCh").checked;
+ if(isCh){if(!g("csub"))return say("rMsg","Enter your sub-clan name.",1);status="pending";why="Chief registrations are checked by the admin before they appear."}
+ const kids=await Promise.all([...document.querySelectorAll(".kid")].filter(r=>r.children[0].value.trim()).map(async r=>({name:r.children[0].value.trim(),dob:parseDob(r.children[1].value)||"",photo:await small(r.children[2].files[0])})));
+ const faPhoto=await small($("faP").files[0]),moPhoto=await small($("moP").files[0]);
+ const sibs=[...document.querySelectorAll(".sib")].map(r=>({name:r.children[0].value.trim(),type:r.children[1].value,sex:r.children[2].value})).filter(s=>s.name);
+ const doc={faPhoto,moPhoto,uid:me.uid,grandfatherName:g("gfn"),grandmotherName:g("gmn"),relKey:relKey(g("gfn"),g("gmn")),photoAt:Date.now(),consentAt:Date.now(),maritalHistory:[{status:g("mar"),at:Date.now()}],firstName:g("fn"),lastName:g("ln"),clan,clanMatch:m||mf||mg||"",otherNames:g("other"),dob,gender:g("gen"),marital:g("mar"),fatherName:g("fa"),fatherClan:g("fac"),grandfatherClan:g("gfc"),fatherAlive:$("faLive").checked,motherName:g("mo"),motherAlive:$("moLive").checked,siblings:sibs,photo,status,why,deceased:false,created:Date.now(),role:isCh?"chief":"member",...(isCh?{subclan:g("csub"),seat:g("cseat"),county:g("ccounty"),cPhone:g("cph"),cEmail:g("cem")}:{})};
+ try{const b=db.batch();b.set(db.collection("members").doc(me.uid),doc);b.set(db.collection("contacts").doc(me.uid),{uid:me.uid,phone:ph.phone,email:me.email});b.set(db.collection("access").doc(me.uid),{contactsPublic:false,contactsAllowed:[],kidsAllowed:[]});kids.forEach(k=>b.set(db.collection("kids").doc(me.uid).collection("items").doc(),{name:k.name,dob:k.dob||"",photo:k.photo||"",deceased:false,deathDate:"",created:Date.now()}));b.set(db.collection("addresses").doc(me.uid),{text:g("ad"),public:isCh||$("adPub").checked,changedAt:Date.now()});await b.commit();show("vApp");tab("tMe");profile(doc)}catch(e){say("rMsg",e.message,1)}};
+// app tabs
+const tab=t=>{["tMe","tDir","tChief","tStr","tMeet","tDon","tReq","tFam","tAnn","tLine","tAdm"].forEach(x=>$(x).classList.toggle("hide",x!==t));if(t=="tDir")directory();if(t=="tChief")chiefs();if(t=="tStr")structure();if(t=="tMeet")meetings();if(t=="tDon")donate();if(t=="tReq")requests();if(t=="tAnn")announcements();if(t=="tFam")family();if(t=="tLine")line();if(t=="tAdm")admin()};
+$("isCh").onchange=()=>$("chBox").classList.toggle("hide",!$("isCh").checked);
+document.querySelectorAll("nav [data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+const badge=s=>s=="approved"?"Approved":s=="rejected"?"Rejected":"Waiting for approval";
+let mine=null;
+function profile(d){mine=d;$("nAdm").classList.toggle("hide",me.email!=ADMIN_EMAIL);$("nLine").classList.toggle("hide",!(d.role=="chief"&&d.status=="approved"));$("nReq").classList.toggle("hide",d.status!="approved");$("nAnn").classList.toggle("hide",d.status!="approved");$("nFam").classList.toggle("hide",d.status!="approved");$("nDon").classList.toggle("hide",!(d.status=="approved"&&(Date.now()>=LAUNCH+31557600000||me.email==ADMIN_EMAIL)));
+ $("tMe").innerHTML=`<div id="rel"></div><h2>${esc(d.firstName)} ${esc(d.lastName)} (${esc(d.clan)})</h2><div class="mem"><img src="${d.photo}" alt="Your photo"><div><b>${badge(d.status)}${d.deceased?" &middot; Passed away":""}</b><br><span class="mut">${esc(d.why)}</span></div></div>
+ <p>Gender: ${esc(d.gender)}<br>Marital status: ${esc(d.marital)}${(d.maritalHistory||[]).length>1?" <span class=\"mut\">("+d.maritalHistory.map(h=>esc(h.status)+", "+new Date(h.at).toLocaleDateString()).join(" &rarr; ")+")</span>":""}<br>Born: ${fmtD(d.dob)}${d.deathDate?" &middot; Died: "+fmtP(d.deathDate):""}<br>Father: ${esc(d.fatherName)||"-"} (${d.fatherAlive?"alive":"deceased"})<br>Mother: ${esc(d.motherName)||"-"} (${d.motherAlive?"alive":"deceased"})<br>Grandfather: ${esc(d.grandfatherName)||"-"}<br>Grandmother: ${esc(d.grandmotherName)||"-"}<br>Siblings: ${(d.siblings||[]).length}<br>Phone: <span id="myph">-</span><br>Email: <span id="myem">-</span></p><div>${[["Father",d.faPhoto],["Mother",d.moPhoto]].filter(x=>x[1]).map(x=>`<span class="mut" style="display:inline-block;text-align:center;margin-right:8px"><img src="${x[1]}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover"><br>${esc(x[0])}</span>`).join("")}</div><button id="bEdit" class="alt">Edit my profile</button><div id="kidsBox"></div>`;$("bEdit").onclick=editProfile;if(d.status=="approved")relatives(d);migrate(d);myContacts();kidsManager();reqCount()}
+async function directory(){const me2=(await db.collection("members").doc(me.uid).get()).data();
+ if(me2.status!="approved"){$("tDir").innerHTML="<h2>Clan members</h2><p>You can see other members after the admin approves your registration.</p>";return}
+ const q=await db.collection("members").where("status","==","approved").get();
+ $("tDir").innerHTML='<h2>Clan members</h2><input id="dq" placeholder="Search by name or clan" style="margin-bottom:10px">'+q.docs.map(x=>card(x.data())).join("");
+ $("dq").oninput=()=>{const t=$("dq").value.toLowerCase().trim();document.querySelectorAll("#tDir details.mem").forEach(e=>e.style.display=e.textContent.toLowerCase().includes(t)?"block":"none")}}
+let myC={phone:"",email:""};
+const parseDeath=t=>{const x=(t||"").trim();if(!x)return"";if(/^\d{4}$/.test(x))return x;if(/^\d\d\/\d{4}$/.test(x))return x.slice(3)+"-"+x.slice(0,2);if(/^\d\d\/\d\d\/\d{4}$/.test(x))return x.slice(6)+"-"+x.slice(3,5)+"-"+x.slice(0,2);return false};
+async function myContacts(){try{const c=(await db.collection("contacts").doc(me.uid).get()).data()||{};myC=c;if($("myph"))$("myph").textContent=c.phone||"-";if($("myem"))$("myem").textContent=c.email||"-"}catch(e){}}
+async function migrate(d){
+ if(d.phone===undefined&&d.email===undefined&&d.children===undefined)return;
+ try{const b=db.batch(),del=firebase.firestore.FieldValue.delete;
+  const c=await db.collection("contacts").doc(me.uid).get();if(!c.exists)b.set(db.collection("contacts").doc(me.uid),{uid:me.uid,phone:d.phone||"",email:d.email||me.email});
+  const a=await db.collection("access").doc(me.uid).get();if(!a.exists)b.set(db.collection("access").doc(me.uid),{contactsPublic:false,contactsAllowed:[],kidsAllowed:[]});
+  (d.children||[]).forEach(k=>b.set(db.collection("kids").doc(me.uid).collection("items").doc(),{name:k.name,dob:k.dob||"",photo:k.photo||"",deceased:false,deathDate:"",created:Date.now()}));
+  const u={};["phone","email","children"].forEach(f=>{if(d[f]!==undefined)u[f]=del()});
+  b.update(db.collection("members").doc(me.uid),u);await b.commit();["phone","email","children"].forEach(f=>delete mine[f]);myContacts()}catch(e){}}
+async function kidsManager(){const box=$("kidsBox");if(!box)return;
+ let items=[];try{const q=await db.collection("kids").doc(me.uid).collection("items").get();items=q.docs.map(x=>({id:x.id,...x.data()}))}catch(e){}
+ box.innerHTML=`<h2 style="margin-top:14px">My children</h2><p class="mut">Only members you approve can see your children. Only the admin can delete a child or undo "passed away".</p>`+(items.length?items.map(k=>`<div class="mem">${k.photo?`<img src="${k.photo}" alt="">`:""}<div><b>${esc(k.name)}</b>${k.dob?" &middot; "+fmtD(k.dob):""}${k.deceased?" &middot; Passed away"+(k.deathDate?" "+fmtP(k.deathDate):""):`<br><button class="alt" data-kd="${k.id}">Mark as passed away</button>`}</div></div>`).join(""):"<p>No children added yet.</p>")+`<h2 style="margin-top:14px">Add a child</h2><div class="row"><input id="kn" placeholder="Child name *"><input id="kd" class="dd" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10"></div><input id="kp" type="file" accept="image/*" style="margin-top:8px"><button id="kAdd">Add child</button><div id="kMsg" class="msg err hide"></div>`;
+ $("kAdd").onclick=async()=>{const n=$("kn").value.trim();if(!n)return say("kMsg","Enter the child's name.",1);const dob=parseDob($("kd").value);if($("kd").value&&!dob)return say("kMsg","Type the date as DD/MM/YYYY.",1);
+  try{await db.collection("kids").doc(me.uid).collection("items").add({name:n,dob:dob||"",photo:await small($("kp").files[0]),deceased:false,deathDate:"",created:Date.now()});kidsManager()}catch(e){say("kMsg",e.message,1)}};
+ box.querySelectorAll("[data-kd]").forEach(b=>b.onclick=async()=>{const t=await dlgPrompt("Year or date of passing: YYYY, MM/YYYY or DD/MM/YYYY (can be left empty).");if(t===null)return;const dd=parseDeath(t);if(dd===false)return dlgAlert("Use YYYY, MM/YYYY or DD/MM/YYYY.");if(!await dlgConfirm("Mark as passed away? Only the admin can undo this."))return;
+  try{await db.collection("kids").doc(me.uid).collection("items").doc(b.dataset.kd).update({deceased:true,deathDate:dd});kidsManager()}catch(e){dlgAlert(e.message)}})}
+const sent={};
+async function loadSent(){try{const q=await db.collection("requests").where("from","==",me.uid).get();q.docs.forEach(x=>{const d=x.data();sent[d.to+":"+d.kind]=d.status})}catch(e){}}
+const reqUi=(uid,k,t)=>{const st=sent[uid+":"+k];return st=="pending"?"Request sent, waiting for a reply.<br>":st=="rejected"?"Request declined.<br>":`<button class="alt" data-rq="${uid}" data-k="${k}">${t}</button><br>`};
+document.addEventListener("toggle",async e=>{const el=e.target;if(!el.matches||!el.matches("details.mem")||!el.open)return;const box=el.querySelector(".ex");if(!box||box.dataset.done)return;box.dataset.done="1";const uid=el.dataset.uid;box.textContent="Loading...";
+ await loadSent();let h="";
+ try{const c=(await db.collection("contacts").doc(uid).get()).data()||{};h+=((c.phone?`Phone: <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> &middot; <a href="https://wa.me/${esc(c.phone.replace(/\D/g,""))}">WhatsApp</a><br>`:"")+(c.email?`Email: <a href="mailto:${esc(c.email)}">${esc(c.email)}</a><br>`:""))||"No contact details added.<br>"}catch(x){h+=reqUi(uid,"contacts","Request phone and email")}
+ try{const q=await db.collection("kids").doc(uid).collection("items").get();h+="Children: "+(q.empty?"none added":q.docs.map(k=>{const d=k.data();return esc(d.name)+(d.dob?" ("+fmtD(d.dob)+")":"")+(d.deceased?" (passed away)":"")}).join(", "))+"<br>"}catch(x){h+=reqUi(uid,"kids","Request to see children")}
+ try{const a=(await db.collection("addresses").doc(uid).get()).data();h+=a&&a.text?"Address: "+esc(a.text)+"<br>":"No address added.<br>"}catch(x){h+=reqUi(uid,"address","Request address")}
+ if(uid!=me.uid)h+='<button class="alt" data-rp="'+uid+'" style="margin-top:6px">Report this profile</button>';
+ box.innerHTML=h;
+ box.querySelectorAll("[data-rp]").forEach(b=>b.onclick=async()=>{const nm=el.querySelector("summary b").textContent,r=await dlg({msg:"Report "+nm+" to the admin. Choose a reason:",select:["Fake or duplicate account","Wrong or false information","Not a Ngabi member","Abuse or harassment","Other"],area:true,ok:"Send report",cancel:true});if(!r.ok)return;
+  try{await db.collection("reports").doc(me.uid+"_"+uid).set({about:uid,aboutName:nm,by:me.uid,byName:(mine.firstName||"")+" "+(mine.lastName||""),reason:r.select,note:r.area.trim(),status:"open",created:Date.now()});dlgAlert("Thank you. The admin will review your report.")}catch(x){dlgAlert("You have already reported this profile, or the report could not be sent.")}});
+ box.querySelectorAll("[data-rq]").forEach(b=>b.onclick=async()=>{try{await db.collection("requests").add({kind:b.dataset.k,from:me.uid,fromName:mine.firstName+" "+mine.lastName,to:b.dataset.rq,status:"pending",created:Date.now()});sent[b.dataset.rq+":"+b.dataset.k]="pending";b.replaceWith(document.createTextNode("Request sent. "))}catch(x){dlgAlert("Could not send: "+x.message)}})},true);
+async function requests(){
+ try{const q=await db.collection("requests").where("to","==",me.uid).where("status","==","pending").get();
+  $("tReq").innerHTML="<h2>Requests</h2>"+(q.empty?"<p>No pending requests.</p>":q.docs.map(x=>{const d=x.data();return`<div class="mem"><div><b>${esc(d.fromName)}</b> asks to see your ${({kids:"children",address:"address"})[d.kind]||"phone and email"}.<br><button data-ok="${x.id}">Accept</button> <button class="alt" data-no="${x.id}">Reject</button></div></div>`}).join(""));
+  $("tReq").querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>answer(b.dataset.ok,true));
+  $("tReq").querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>answer(b.dataset.no,false));shared()}catch(e){$("tReq").innerHTML="<h2>Requests</h2><p>Could not load requests.</p>"}}
+async function shared(){try{const q=await db.collection("requests").where("to","==",me.uid).where("status","==","approved").get();if(q.empty)return;
+ $("tReq").insertAdjacentHTML("beforeend",'<h2 style="margin-top:18px">People who can see your details</h2>'+q.docs.map(x=>{const d=x.data();return`<div class="mem"><div><b>${esc(d.fromName)}</b>: ${({kids:"children",address:"address"})[d.kind]||"phone and email"}<br><button class="alt" data-rv="${x.id}">Stop sharing</button></div></div>`}).join(""));
+ $("tReq").querySelectorAll("[data-rv]").forEach(b=>b.onclick=async()=>{const r=db.collection("requests").doc(b.dataset.rv),d=(await r.get()).data(),bt=db.batch();bt.update(r,{status:"rejected"});bt.set(db.collection("access").doc(me.uid),{[({kids:"kidsAllowed",address:"addressAllowed"})[d.kind]||"contactsAllowed"]:firebase.firestore.FieldValue.arrayRemove(d.from)},{merge:true});try{await bt.commit()}catch(e){dlgAlert("Not saved: "+e.message)}requests()})}catch(e){}}
+async function answer(id,ok){
+ const r=db.collection("requests").doc(id),d=(await r.get()).data(),b=db.batch();
+ b.update(r,{status:ok?"approved":"rejected"});
+ if(ok)b.set(db.collection("access").doc(me.uid),{[({kids:"kidsAllowed",address:"addressAllowed"})[d.kind]||"contactsAllowed"]:firebase.firestore.FieldValue.arrayUnion(d.from)},{merge:true});
+ try{await b.commit()}catch(e){dlgAlert("Not saved: "+e.message)}requests();reqCount()}
+async function family(){
+ const isA=me.email==ADMIN_EMAIL,isC=mine&&mine.role=="chief"&&mine.status=="approved",L=db.collection("links");
+ let P={},links=[];
+ try{(await db.collection("members").where("status","==","approved").get()).docs.forEach(x=>{const d=x.data();P[d.uid]=d});links=(await L.get()).docs.map(x=>({id:x.id,...x.data()}))}
+ catch(e){$("tFam").innerHTML="<h2>Family line</h2><p>Available after the admin approves your registration.</p>";return}
+ const conf=links.filter(l=>l.status=="confirmed"&&P[l.child]&&P[l.father]),kids={},up={};
+ conf.forEach(l=>{(kids[l.father]=kids[l.father]||[]).push(l.child);up[l.child]=l.father});
+ Object.values(kids).forEach(a=>a.sort((x,y)=>(P[x].dob||"").localeCompare(P[y].dob||"")));
+ const desc=new Set(),walk=u=>(kids[u]||[]).forEach(k=>{if(!desc.has(k)){desc.add(k);walk(k)}});walk(me.uid);
+ const nm=u=>P[u]?esc(P[u].firstName)+" "+esc(P[u].lastName):"a member";
+ const life=q=>(q.dob||"").slice(0,4)+(q.deathDate?" &ndash; "+q.deathDate.slice(0,4):q.deceased?" &ndash; ?":"");
+ let root=me.uid;const seenUp=new Set([root]);while(up[root]&&!seenUp.has(up[root])){root=up[root];seenUp.add(root)}
+ const seen=new Set();let depth=0;
+ const node=(u,d)=>{if(!P[u]||seen.has(u))return"";seen.add(u);depth=Math.max(depth,d);const ks=(kids[u]||[]).map(k=>node(k,d+1)).join(""),q=P[u],lb=`<b>${esc(q.firstName)} ${esc(q.lastName)}</b> <span class="mut">${life(q)}</span>${u==me.uid?' <span class="mut">(you)</span>':""}`;
+  return ks?`<details open><summary style="cursor:pointer">${lb}</summary><div style="margin-left:14px;border-left:1px solid var(--line);padding-left:8px">${ks}</div></details>`:`<div style="padding:4px 0 4px 14px">${lb}</div>`};
+ const tree=node(root,1);
+ const my=links.find(l=>l.child==me.uid);
+ let h="<h2>Family line</h2><p class=\"mut\">Link your father so the clan can see the line from your oldest registered ancestor down to the youngest.</p>";
+ if(my&&my.status=="confirmed")h+=`<p>Your father: <b>${nm(my.father)}</b> (confirmed)</p>`;
+ else if(my&&my.status=="pending")h+=`<p>Waiting for <b>${nm(my.father)}</b> to confirm that he is your father.</p><button class="alt" id="fCancel">Cancel request</button>`;
+ else{if(my)h+=`<p class="err">${nm(my.father)} did not confirm. You can choose again.</p>`;
+  const opts=Object.values(P).filter(q=>q.gender=="Male"&&q.uid!=me.uid&&!desc.has(q.uid)).sort((a,b)=>(a.firstName+a.lastName).localeCompare(b.firstName+b.lastName));
+  h+=`<label for="fl">My father is</label><select id="fl"><option value="">Choose a registered member</option>${opts.map(q=>`<option value="${esc(q.uid)}">${esc(q.firstName)} ${esc(q.lastName)} (${esc(q.clan)}) ${life(q)}</option>`).join("")}</select><button id="fSend">Ask him to confirm</button><div id="fMsg" class="msg err hide"></div>`}
+ const inc=links.filter(l=>l.father==me.uid&&l.status=="pending");
+ if(inc.length)h+="<h2 style=\"margin-top:18px\">Say you are their father</h2>"+inc.map(l=>`<div class="mem"><div><b>${esc(l.childName)}</b><br><button data-f="${l.id}" data-v="1">Confirm</button> <button class="alt" data-f="${l.id}" data-v="0">Reject</button></div></div>`).join("");
+ const rev=(isA||isC)?links.filter(l=>l.status=="pending"&&l.father!=me.uid&&l.child!=me.uid):[];
+ if(rev.length)h+="<h2 style=\"margin-top:18px\">Waiting for a chief or the admin</h2><p class=\"mut\">Use this when the father is deceased or cannot confirm.</p>"+rev.map(l=>`<div class="mem"><div><b>${esc(l.childName)}</b> says father is <b>${esc(l.fatherName)}</b><br><button data-f="${l.id}" data-v="1">Confirm</button> <button class="alt" data-f="${l.id}" data-v="0">Reject</button></div></div>`).join("");
+ h+=`<h2 style="margin-top:18px">Your line</h2><p class="mut">Starts with ${nm(root)}${root==me.uid?" (you)":""}. ${seen.size} registered member${seen.size==1?"":"s"}, ${depth} generation${depth==1?"":"s"}.</p>${tree}`;
+ if(isA&&conf.length)h+=`<details style="margin-top:18px"><summary style="cursor:pointer">Manage confirmed links (admin)</summary>${conf.map(l=>`<div class="mem"><div>${nm(l.child)} &rarr; father ${nm(l.father)} <button class="alt" data-rm="${l.id}">Remove</button></div></div>`).join("")}</details>`;
+ $("tFam").innerHTML=h;
+ if($("fSend"))$("fSend").onclick=async()=>{const f=$("fl").value;if(!f)return say("fMsg","Choose your father from the list.",1);
+  try{await L.doc(me.uid).set({child:me.uid,childName:(mine.firstName||"")+" "+(mine.lastName||""),father:f,fatherName:(P[f].firstName||"")+" "+(P[f].lastName||""),status:"pending",created:Date.now()});family()}catch(e){say("fMsg",e.message,1)}};
+ if($("fCancel"))$("fCancel").onclick=async()=>{try{await L.doc(me.uid).delete()}catch(e){dlgAlert(e.message)}family()};
+ $("tFam").querySelectorAll("[data-f]").forEach(b=>b.onclick=async()=>{try{await L.doc(b.dataset.f).update({status:b.dataset.v=="1"?"confirmed":"rejected",confirmedBy:me.uid,confirmedAt:Date.now()})}catch(e){dlgAlert("Not saved: "+e.message)}family();reqCount()});
+ $("tFam").querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{if(!await dlgConfirm("Remove this family link?"))return;try{await L.doc(b.dataset.rm).delete()}catch(e){dlgAlert(e.message)}family()})}
+async function announcements(){
+ const isA=me.email==ADMIN_EMAIL,canC=isA||(mine&&mine.role=="chief"&&mine.status=="approved"),get=async q=>{try{return(await q.get()).docs.map(x=>({id:x.id,...x.data()}))}catch(e){return[]}},A=db.collection("announcements");
+ let people=[];try{people=(await db.collection("members").where("status","==","approved").get()).docs.map(x=>x.data()).filter(d=>!d.deceased&&d.uid!=me.uid).sort((a,b)=>(a.firstName+a.lastName).localeCompare(b.firstName+b.lastName))}catch(e){}
+ const done=(await get(A.where("status","==","confirmed"))).sort((a,b)=>b.created-a.created),own=(await get(A.where("by","==",me.uid))).filter(x=>x.status!="confirmed").sort((a,b)=>b.created-a.created),pend=canC?(await get(A.where("status","==","pending"))).sort((a,b)=>a.created-b.created):[];
+ const KL={death:"A passing",birth:"A birth",marriage:"A marriage",news:"Clan news"},kd=x=>(x.kind||"death")=="death";
+ const line=x=>`<span class="mut">${KL[x.kind||"death"]}</span><br>`+(kd(x)?`<b>${esc(x.personName)}</b><br>Passed away: ${fmtP(x.when)}`:`<b>${esc(x.title)}</b>${x.when?`<br>${fmtP(x.when)}`:""}`)+(x.note?`<br><span class="mut">${esc(x.note)}</span>`:"");
+ const card2=x=>`<div class="mem"><div>${line(x)}<br><span class="mut">Announced by ${esc(x.byName)}, confirmed by ${esc(x.confirmedByName||"")}</span></div></div>`;
+ $("tAnn").innerHTML=`<h2>Make an announcement</h2><p class="mut">Any member can announce a passing, a birth, a marriage or clan news. The admin or a chief confirms it before everyone sees it. Posts by the admin, and news, births and marriages posted by chiefs, show straight away.</p>
+ <label for="ak">What is it about?</label><select id="ak"><option value="death">A passing</option><option value="birth">A birth</option><option value="marriage">A marriage</option><option value="news">Other clan news or event</option></select>
+ <div id="aDeath"><label for="ap">Registered member</label><select id="ap"><option value="">Not registered (type the name below)</option>${people.map(p=>`<option value="${esc(p.uid)}">${esc(p.firstName)} ${esc(p.lastName)} (${esc(p.clan)})</option>`).join("")}</select>
+ <label for="an">Name, if not registered</label><input id="an"></div>
+ <div id="aOther" class="hide"><label for="at">Title *</label><input id="at" placeholder="For example: Birth of a baby girl to Mr and Mrs ..."></div>
+ <label for="aw">Date <span id="awr">*</span></label><input id="aw" inputmode="numeric" placeholder="YYYY, MM/YYYY or DD/MM/YYYY">
+ <label for="ano">Details (optional)</label><textarea id="ano" rows="2"></textarea>
+ <button id="aSend">Send announcement</button><div id="aMsg" class="msg err hide"></div>`
+ +(canC&&pend.length?`<h2 style="margin-top:18px">Waiting for confirmation</h2>`+pend.map(x=>`<div class="mem"><div>${line(x)}<br><span class="mut">Announced by ${esc(x.byName)}</span><br>${x.by==me.uid&&!isA?'<span class="mut">Another chief or the admin must confirm your own announcement.</span>':`<button data-c="${x.id}" data-v="1">Confirm</button> <button class="alt" data-c="${x.id}" data-v="0">Reject</button>`}</div></div>`).join(""):"")
+ +(own.length?`<h2 style="margin-top:18px">Your announcements</h2>`+own.map(x=>`<div class="mem"><div>${line(x)}<br><span class="mut">${x.status=="pending"?"Waiting for confirmation":"Not confirmed"}</span></div></div>`).join(""):"")
+ +`<h2 style="margin-top:18px">In memoriam</h2>`+(done.filter(kd).length?done.filter(kd).map(card2).join(""):"<p>No confirmed announcements yet.</p>")
+ +(done.filter(x=>!kd(x)).length?`<h2 style="margin-top:18px">Clan news</h2>`+done.filter(x=>!kd(x)).map(card2).join(""):"");
+ $("ak").onchange=()=>{const d=$("ak").value=="death";$("aDeath").classList.toggle("hide",!d);$("aOther").classList.toggle("hide",d);$("awr").textContent=d?"*":"(optional)"};
+ $("aSend").onclick=async()=>{const k=$("ak").value,dth=k=="death",raw=$("aw").value.trim(),w=raw?parseDeath(raw):"",sel=$("ap"),uid=dth?sel.value:"",nm=dth?(uid?sel.options[sel.selectedIndex].text.replace(/ \([^)]*\)$/,""):$("an").value.trim()):"",ti=dth?"":$("at").value.trim();
+  if(dth&&!nm)return say("aMsg","Choose a registered member or type the name.",1);
+  if(!dth&&!ti)return say("aMsg","Enter a title for the announcement.",1);
+  if(w===false||(dth&&!w))return say("aMsg","Type the date as YYYY, MM/YYYY or DD/MM/YYYY.",1);
+  const auto=isA||(canC&&!dth),nmz=(mine.firstName||"")+" "+(mine.lastName||""),bt=db.batch();
+  try{bt.set(A.doc(),{kind:k,title:ti,personUid:uid,personName:nm,when:w,note:$("ano").value.trim(),by:me.uid,byName:nmz,status:auto?"confirmed":"pending",created:Date.now(),...(auto?{confirmedBy:me.uid,confirmedByName:isA?"Admin":nmz+" (chief)",confirmedAt:Date.now()}:{})});
+   if(auto&&dth&&uid)bt.update(db.collection("members").doc(uid),{deceased:true,deathDate:w});
+   await bt.commit();announcements()}catch(e){say("aMsg",e.message,1)}};
+ $("tAnn").querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{const x=pend.find(y=>y.id==b.dataset.c),ok=b.dataset.v=="1",bt=db.batch();
+  bt.update(A.doc(x.id),{status:ok?"confirmed":"rejected",confirmedBy:me.uid,confirmedByName:isA?"Admin":(mine.firstName||"")+" "+(mine.lastName||"")+" (chief)",confirmedAt:Date.now()});
+  if(ok&&x.personUid&&kd(x))bt.update(db.collection("members").doc(x.personUid),{deceased:true,deathDate:x.when});
+  try{await bt.commit()}catch(e){dlgAlert("Not saved: "+e.message)}announcements()})}
+async function reqCount(){if(me.email==ADMIN_EMAIL){try{const q=await db.collection("members").where("status","==","pending").get();let n=q.size;try{n+=(await db.collection("reports").where("status","==","open").get()).size}catch(e){}$("nAdm").textContent=n?"Admin ("+n+")":"Admin"}catch(e){}}try{const q=await db.collection("requests").where("to","==",me.uid).where("status","==","pending").get();$("nReq").textContent=q.size?"Requests ("+q.size+")":"Requests"}catch(e){}try{const q=await db.collection("links").where("father","==",me.uid).where("status","==","pending").get();$("nFam").textContent=q.size?"Family line ("+q.size+")":"Family line"}catch(e){}}
+const SEVEN=220898664000,LAUNCH=new Date("2026-11-29").getTime();
+async function donate(){
+ const isA=me.email==ADMIN_EMAIL;let m=[];
+ try{m=((await db.collection("settings").doc("donations").get()).data()||{}).methods||[]}catch(e){}
+ let h="<h2>Donate</h2>";
+ if(isA&&Date.now()<LAUNCH+31557600000)h+='<p class="mut">Members will see this tab from '+new Date(LAUNCH+31557600000).toLocaleDateString()+'.</p>';
+ h+='<p class="mut">Support the Ngabi clan site and activities. You can give in any currency.</p>';
+ if(!isA)h+=m.length?m.map(x=>`<div class="mem"><div><b>${esc(x.label)}</b><br>${esc(x.details)}</div></div>`).join(""):"<p>Payment details will be announced soon.</p>";
+ if(isA)h+='<h2 style="margin-top:14px">Payment methods (admin)</h2><div id="dm"></div><button class="alt" id="dAdd">Add method</button> <button id="dSave">Save</button><div id="dMsg" class="msg hide"></div>';
+ $("tDon").innerHTML=h;
+ if(isA){const add=(l,d)=>{const r=document.createElement("div");r.className="row dmr";r.innerHTML='<input placeholder="Method, e.g. MTN Mobile Money, PayPal, bank" value="'+esc(l)+'"><input placeholder="Number, account or link" value="'+esc(d)+'">';$("dm").append(r)};
+  (m.length?m:[{label:"",details:""}]).forEach(x=>add(x.label,x.details));$("dAdd").onclick=()=>add("","");
+  $("dSave").onclick=async()=>{const arr=[...document.querySelectorAll(".dmr")].map(r=>({label:r.children[0].value.trim(),details:r.children[1].value.trim()})).filter(x=>x.label||x.details);
+   try{await db.collection("settings").doc("donations").set({methods:arr});say("dMsg","Saved.")}catch(e){say("dMsg",e.message,1)}}}}
+const card=d=>`<details class="mem" style="display:block" data-uid="${d.uid}"><summary style="cursor:pointer;display:flex;gap:10px;align-items:center"><img src="${d.photo}" alt=""><span><b>${esc(d.firstName)} ${esc(d.lastName)}</b> (${esc(d.clan)})<br><span class="mut">${esc(d.gender)} &middot; ${esc(d.marital)}<br>Born: ${bornTxt(d)}${d.deathDate?" &middot; Died: "+fmtP(d.deathDate):d.deceased?" &middot; Passed away":""}</span></span></summary><p>Father: ${esc(d.fatherName)||"-"}<br>Mother: ${esc(d.motherName)||"-"}<br>Grandfather: ${esc(d.grandfatherName)||"-"}<br>Grandmother: ${esc(d.grandmotherName)||"-"}<br>Siblings: ${(d.siblings||[]).map(x=>esc(x.name)).join(", ")||"-"}</p><div class="ex"></div></details>`;
+async function relatives(d){const el=$("rel");if(!el)return;
+ if(!d.relKey){el.innerHTML='<div class="msg"><b>You are registered and approved.</b><br>Add your grandfather\'s name (and your grandmother\'s if you know it) in Edit my profile to find your closest relatives.</div>';return}
+ try{const q=await db.collection("members").where("relKey","==",d.relKey).where("status","==","approved").get(),r=q.docs.filter(x=>x.id!=me.uid).map(x=>x.data());
+  el.innerHTML='<div class="msg"><b>You are registered and approved.</b><br>Your closest relatives (same grandfather and grandmother):</div>'+(r.length?r.map(card).join(""):'<p class="mut">No relatives found yet. They appear when family members register.</p>')}catch(e){}}
+async function editProfile(){
+ const a=(await db.collection("addresses").doc(me.uid).get()).data()||{text:"",public:false};
+ const ac=(await db.collection("access").doc(me.uid).get()).data()||{};await myContacts();
+ const isA=me.email==ADMIN_EMAIL,can=isA||!mine.photoAt||Date.now()-mine.photoAt>=SEVEN,nxt=new Date((mine.photoAt||0)+SEVEN).toLocaleDateString(),v=x=>esc(mine[x]||""),YEAR=31557600000,canA=isA||!a.changedAt||Date.now()-a.changedAt>=YEAR,nxtA=new Date((a.changedAt||0)+YEAR).toLocaleDateString();
+ $("tMe").innerHTML=`<h2>Edit my profile</h2>
+ <label for="ep">Phone</label><input id="ep" type="tel" value="${esc(myC.phone||"")}">
+ <label for="ee">Contact email</label><input id="ee" type="email" value="${esc(myC.email||"")}">
+ <label><input type="checkbox" id="ecp" ${ac.contactsPublic?"checked":""}> Show my phone and email to all registered members</label><p class="mut">If unticked, members must request it and you accept or reject.</p>
+ <label for="ea">Address</label><input id="ea" value="${esc(a.text)}"${canA?"":" disabled"}>${canA?`<p class="mut">${isA?"As admin you can change this any time.":"You can change your address once a year. Who can see it can be changed any time."}</p>`:`<p class="mut">You can change your address again on ${nxtA}.</p>`}
+ <label><input type="checkbox" id="eap" ${a.public?"checked":""}> Show my address to registered clan members</label>
+ <label for="em2">Marital status</label><select id="em2">${["Single","Married","Divorced","Hope to get married soon","Wish not to say"].map(o=>`<option${o==mine.marital?" selected":""}>${o}</option>`).join("")}</select>
+ <label for="ef">Father's name</label><input id="ef" value="${v("fatherName")}">
+ <label for="eo">Mother's name</label><input id="eo" value="${v("motherName")}">
+ <label for="eg">Grandfather's name (father's father)</label><input id="eg" value="${v("grandfatherName")}">
+ <label for="eh">Grandmother's name (father's mother), optional</label><input id="eh" value="${v("grandmotherName")}">
+ <label><input type="checkbox" id="efl" ${mine.fatherAlive?"checked":""}> Father is alive</label>
+ <label><input type="checkbox" id="eml" ${mine.motherAlive?"checked":""}> Mother is alive</label>
+ <label for="eph">Face photo</label>${can?`<input id="eph" type="file" accept="image/*" capture="user"><p class="mut">${isA?"As admin you can change this any time.":"You can change your face photo once every 7 years."}</p>`:`<p class="mut">You can change your photo again on ${nxt}.</p>`}
+ <div class="row"><button id="eSave">Save</button><button id="eCancel" class="alt">Cancel</button></div><div id="eMsg" class="msg err hide"></div>`;
+ $("eCancel").onclick=()=>profile(mine);
+ $("eSave").onclick=async()=>{const g=id=>$(id).value.trim();
+  const ph2=normPhone(g("ep"));if(!ph2.ok)return say("eMsg","That phone number does not look valid. Use +256 7XX XXX XXX or 07XX XXX XXX, or leave it empty.",1);
+  try{const upd={marital:g("em2"),fatherName:g("ef"),motherName:g("eo"),grandfatherName:g("eg"),grandmotherName:g("eh"),fatherAlive:$("efl").checked,motherAlive:$("eml").checked,relKey:relKey(g("eg"),g("eh"))};if(upd.marital!==mine.marital)upd.maritalHistory=[...(mine.maritalHistory||[{status:mine.marital,at:mine.created||Date.now()}]),{status:upd.marital,at:Date.now()}];
+   if(can&&$("eph")&&$("eph").files[0]){upd.photo=await small($("eph").files[0]);upd.photoAt=Date.now()}
+   const b=db.batch();b.update(db.collection("members").doc(me.uid),upd);b.set(db.collection("contacts").doc(me.uid),{uid:me.uid,phone:ph2.phone,email:g("ee")||me.email});b.set(db.collection("access").doc(me.uid),{contactsPublic:$("ecp").checked},{merge:true});myC={phone:ph2.phone,email:g("ee")||me.email};const nt=canA?g("ea"):a.text,ad={text:nt,public:(mine.role=="chief")||$("eap").checked};if(a.changedAt)ad.changedAt=a.changedAt;if(canA&&nt!==a.text)ad.changedAt=Date.now();b.set(db.collection("addresses").doc(me.uid),ad);await b.commit();
+   mine={...mine,...upd};profile(mine)}catch(e){say("eMsg",e.message,1)}}}
+async function meetings(){
+ const canPost=me.email==ADMIN_EMAIL||(mine&&mine.role=="chief"&&mine.status=="approved");
+ let list="";
+ try{const q=await db.collection("meetings").orderBy("when").get(),now=Date.now()-864e5;
+  const rows=q.docs.filter(x=>x.data().when>=now);
+  list=rows.length?rows.map(x=>{const d=x.data(),del=(me.email==ADMIN_EMAIL||d.by==me.uid)?`<br><button class="alt" data-m="${x.id}">Delete</button>`:"";
+   return`<div class="mem"><div><b>${esc(d.title)}</b><br>${new Date(d.when).toLocaleString([],{dateStyle:"full",timeStyle:"short"})}<br>${esc(d.place)}${d.details?"<br><span class=\"mut\">"+esc(d.details)+"</span>":""}<br><span class="mut">Posted by ${esc(d.byName)}</span>${del}</div></div>`}).join(""):"<p>No upcoming meetings.</p>"}
+ catch(e){list="<p>You can see meetings after the admin approves your registration.</p>"}
+ $("tMeet").innerHTML="<h2>Clan meetings</h2>"+(canPost?`<p class="mut">Post meetings called by the clan head or chiefs, as announced in Buganda kingdom records.</p><input id="mt" placeholder="Meeting title *"><label for="mw">Date and time *</label><input id="mw" type="datetime-local"><input id="mp" placeholder="Place *" style="margin-top:8px"><textarea id="md" rows="2" placeholder="Details (optional)" style="margin-top:8px"></textarea><button id="mAdd">Post meeting</button><div id="mMsg" class="msg err hide"></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0">`:"")+list;
+ if(canPost)$("mAdd").onclick=async()=>{const g=id=>$(id).value.trim();if(!g("mt")||!g("mw")||!g("mp"))return say("mMsg","Enter a title, date and time, and place.",1);
+  try{await db.collection("meetings").add({title:g("mt"),when:new Date(g("mw")).getTime(),place:g("mp"),details:g("md"),by:me.uid,byName:me.email==ADMIN_EMAIL?"Admin":(mine.firstName+" "+mine.lastName+(mine.subclan?" ("+mine.subclan+")":"")),created:Date.now()});meetings()}catch(e){say("mMsg",e.message,1)}};
+ $("tMeet").querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{await db.collection("meetings").doc(b.dataset.m).delete();meetings()})}
+function structure(){
+ const R=[["Nsamba (clan head, Akasolya)","Buwanda","Mawokota"],["Kagugube","Katwe / Mengo (historically)","Kyaddondo"],["Lubega","Kiwaatule / Buwanda","Kyaddondo / Mawokota"],["Kasozi","Kisozi","Gomba"],["Muwonge","Bbira / Buwanda","Busiro / Mawokota"],["Mulindwa","Kawempe / Kyaddondo","Kyaddondo"],["Bukenya","Nkozi / Mawokota","Mawokota"],["Matovu","Bweya / Kyaddondo","Kyaddondo"],["Muyomba","Buwanda","Mawokota"],["Ssemaganda","Nkumba / Busiro","Busiro"],["Kamoga","Katabi / Busiro","Busiro"],["Katugga","Kabasanda","Butambala"],["Lubyayi","Mpigi / Mawokota","Mawokota"],["Wamala","Nansana / Busiro","Busiro"]];
+ $("tStr").innerHTML=`<h2>Clan structure</h2>
+ <p class="mut">The Ngabi (bushbuck) clan has two main branches: Ngabi Nsamba, the original and larger branch, and Ngabi Nnyunga, which separated from it. This summary follows the clan records shared with this site and can change when the clan council decides. The registers at Bulange, Mengo are the official source.</p>
+ <h2 style="margin-top:14px">Ngabi Nsamba</h2>
+ <p>Headed by Omutaka Nsamba at Buwanda in Mawokota. The main amasiga (branches), each led by an Ow'essiga:</p>
+ <div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:.9rem"><tr><th align="left">Essiga (head)</th><th align="left">Seat (obutaka)</th><th align="left">County</th></tr>${R.map(r=>`<tr>${r.map(c=>`<td style="border-top:1px solid var(--line);padding:6px 8px 6px 0">${c}</td>`).join("")}</tr>`).join("")}</table></div>
+ <h2 style="margin-top:14px">Ngabi Nnyunga</h2>
+ <p>Headed by Omutaka Kannyana Kiwana at Ssekiwunga in Busiro. It has its own amasiga, such as Bwende, Ssekkadde, Lubandi and Musanje.</p>
+ <h2 style="margin-top:14px">How the lines are organised</h2>
+ <p><b>Akasolya</b> is the apex, the clan head. <b>Amasiga</b> are the major branches. Under each essiga are the <b>emituba</b> (sub-branches), then the <b>enyiriri</b> (sub-sub-lineages) and the <b>empya</b> (individual homesteads and families).</p>
+ <h2 style="margin-top:14px">Naming customs (emizizo)</h2>
+ <p>The name <b>Nsamba</b> is reserved for the sitting clan head. <b>Ssewanyana</b> and <b>Wannyana</b> are reserved for the clan head's firstborn. Some ancestral names belong only to the sitting heads of particular lineages and are not given freely to children outside those seats.</p>`}
+async function chiefs(){
+ try{const q=await db.collection("members").where("role","==","chief").where("status","==","approved").get();
+ $("tChief").innerHTML="<h2>Clan chiefs</h2>"+(q.empty?"<p>No chiefs have been verified yet.</p>":q.docs.map(x=>{const d=x.data();return`<div class="mem"><img src="${d.photo}" alt=""><div><b>${esc(d.firstName)} ${esc(d.lastName)}</b><br>${esc(d.subclan)}${d.seat?" &middot; "+esc(d.seat):""}${d.county?" &middot; "+esc(d.county):""}<br>${d.cPhone?`<a href="tel:${esc(d.cPhone)}">${esc(d.cPhone)}</a> `:""}${d.cEmail?`<a href="mailto:${esc(d.cEmail)}">${esc(d.cEmail)}</a>`:""}</div></div>`}).join(""))}
+ catch(e){$("tChief").innerHTML="<h2>Clan chiefs</h2><p>You can see the chiefs after the admin approves your registration.</p>"}}
+const small=f=>new Promise(r=>{if(!f)return r("");const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=240;const s=Math.min(i.width,i.height);c.getContext("2d").drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,240,240);r(c.toDataURL("image/jpeg",.6))};i.src=URL.createObjectURL(f)});
+async function line(){
+ const q=await db.collection("lineMembers").where("chiefUid","==",me.uid).get();
+ $("tLine").innerHTML=`<h2>My line: ${esc(mine.subclan)}</h2><p class="mut">Register the members of your line. Photos are optional.</p>
+ <div class="row"><input id="lf" placeholder="First name *"><input id="ll" placeholder="Last name"></div>
+ <div class="row"><input id="lc" placeholder="Clan name *"><input id="ld" class="dd" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="Date of birth"></div>
+ <div class="row"><select id="lg"><option>Male</option><option>Female</option></select><input id="lp" type="file" accept="image/*"></div>
+ <label><input type="checkbox" id="lx"> Passed away</label><button id="lAdd">Add to my line</button><div id="lMsg" class="msg err hide"></div>`
+ +q.docs.map(x=>{const d=x.data();return`<div class="mem"><img src="${d.photo}" alt=""><div><b>${esc(d.firstName)} ${esc(d.lastName)}</b> (${esc(d.clan)})${d.deceased?" &middot; passed away":""}<br><span class="mut">${esc(d.gender)} &middot; ${esc(d.dob)}</span><br><button class="alt" data-del="${x.id}">Remove</button></div></div>`}).join("");
+ $("lAdd").onclick=async()=>{const g=id=>$(id).value.trim();if(!g("lf")||!g("lc"))return say("lMsg","Enter a first name and clan name.",1);
+  try{await db.collection("lineMembers").add({chiefUid:me.uid,firstName:g("lf"),lastName:g("ll"),clan:g("lc"),dob:parseDob(g("ld"))||"",gender:g("lg"),deceased:$("lx").checked,photo:await small($("lp").files[0]),created:Date.now()});line()}catch(e){say("lMsg",e.message,1)}};
+ $("tLine").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{await db.collection("lineMembers").doc(b.dataset.del).delete();line()})}
+async function adminExtras(){
+ let reps=[];try{reps=(await db.collection("reports").where("status","==","open").get()).docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.created-a.created)}catch(e){}
+ $("repBox").innerHTML=reps.length?"<h2>Reports ("+reps.length+")</h2>"+reps.map(r=>`<div class="mem"><div><b>${esc(r.aboutName)}</b> reported by ${esc(r.byName)}<br><span class="err">${esc(r.reason)}</span>${r.note?"<br>"+esc(r.note):""}<br><button class="alt" data-rj="${esc(r.about)}">Reject account</button> <button class="alt" data-rx="${esc(r.about)}">Delete account</button> <button class="alt" data-rr="${r.id}">Mark resolved</button></div></div>`).join(""):"";
+ $("repBox").querySelectorAll("[data-rj]").forEach(b=>b.onclick=()=>{const t=document.querySelector('#tAdm button[data-a="rejected"][data-i="'+b.dataset.rj+'"]');if(t)t.click();else dlgAlert("Find this member in the list below.")});
+ $("repBox").querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>{const t=document.querySelector('#tAdm button[data-a="delete"][data-i="'+b.dataset.rx+'"]');if(t)t.click();else dlgAlert("Find this member in the list below.")});
+ $("repBox").querySelectorAll("[data-rr]").forEach(b=>b.onclick=async()=>{try{await db.collection("reports").doc(b.dataset.rr).update({status:"resolved"})}catch(e){dlgAlert("Not saved: "+e.message)}adminExtras();reqCount()});
+ $("bkBox").innerHTML='<b>Backup and export</b><br><span class="mut">Firebase\'s free plan makes no automatic backups, so download one regularly and keep it somewhere safe. Use a web browser such as Chrome for downloads, not the Ngabi app.</span><br><button id="bkJ">Download full backup</button> <button class="alt" id="bkP">Backup with photos (large)</button> <button class="alt" id="bkC">Members list (CSV)</button><div id="bkMsg" class="mut" style="margin-top:6px"></div>';
+ $("bkJ").onclick=()=>backup(false);$("bkP").onclick=()=>backup(true);$("bkC").onclick=membersCsv}
+async function backup(photos){const m=$("bkMsg");m.textContent="Preparing the backup, please wait...";
+ try{const strip=v=>Array.isArray(v)?v.map(strip):v&&typeof v=="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,strip(x)])):(!photos&&typeof v=="string"&&v.startsWith("data:image"))?"":v;
+  const out={app:"Ngabi Descendants and Ascendants",exportedAt:new Date().toISOString(),includesPhotos:photos,kids:[]};
+  for(const c of ["members","contacts","addresses","access","requests","announcements","links","meetings","lineMembers","reports","settings","public"])out[c]=(await db.collection(c).get()).docs.map(x=>({id:x.id,...strip(x.data())}));
+  for(const mm of out.members)(await db.collection("kids").doc(mm.id).collection("items").get()).docs.forEach(x=>out.kids.push({uid:mm.id,id:x.id,...strip(x.data())}));
+  saveFile(JSON.stringify(out),"ngabi-backup-"+new Date().toISOString().slice(0,10)+(photos?"-photos":"")+".json","application/json");
+  m.textContent="Backup ready: "+out.members.length+" members saved."}
+ catch(e){m.textContent="Backup failed: "+e.message}}
+async function membersCsv(){const m=$("bkMsg");m.textContent="Preparing the list...";
+ try{const cs={};(await db.collection("contacts").get()).forEach(z=>cs[z.id]=z.data());const ms=(await db.collection("members").get()).docs.map(x=>({id:x.id,...x.data()}));
+  const q=(v,t)=>{v=String(v??"");if(t&&/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  const head=["Name","Other names","Clan","Gender","Date of birth","Marital status","Status","Role","Sub-clan","Phone","Email","Father","Mother","Grandfather","Grandmother","Passed away","Death date","Registered"];
+  const rows=ms.map(d=>{const c=cs[d.id]||{};return[q((d.firstName||"")+" "+(d.lastName||""),1),q(d.otherNames,1),q(d.clan,1),q(d.gender),q(d.dob),q(d.marital),q(d.status),q(d.role||"member"),q(d.subclan,1),q(c.phone),q(c.email,1),q(d.fatherName,1),q(d.motherName,1),q(d.grandfatherName,1),q(d.grandmotherName,1),q(d.deceased?"yes":""),q(d.deathDate),q(d.created?new Date(d.created).toISOString().slice(0,10):"")].join(",")});
+  saveFile("\ufeff"+head.map(h=>q(h)).join(",")+"\r\n"+rows.join("\r\n"),"ngabi-members-"+new Date().toISOString().slice(0,10)+".csv","text/csv");
+  m.textContent="Members list ready: "+ms.length+" rows."}
+ catch(e){m.textContent="Could not make the list: "+e.message}}
+async function admin(){const q=await db.collection("members").orderBy("created","desc").get();
+ const cs={},ad={};try{(await db.collection("contacts").get()).forEach(z=>cs[z.id]=z.data());(await db.collection("addresses").get()).forEach(z=>ad[z.id]=z.data())}catch(e){}
+ let enq="";try{enq=((await db.collection("public").doc("contact").get()).data()||{}).email||""}catch(e){}
+ const nd=p=>(p||"").replace(/\D/g,"").replace(/^0/,"256"),pc={},nc={},nk=d=>(d.firstName+d.lastName+d.dob).toLowerCase().replace(/[^a-z0-9]/g,"");
+ q.docs.forEach(x=>{const d=x.data(),p=nd((cs[x.id]||d).phone);if(p)(pc[p]=pc[p]||[]).push(x.id);(nc[nk(d)]=nc[nk(d)]||[]).push(x.id)});
+ const dupTxt=(id,d)=>{const p=nd((cs[id]||d).phone);return((p&&pc[p].length>1)||nc[nk(d)].length>1)?'<br><b class="err">Possible duplicate: same phone number, or same name and birth date</b>':""};
+ $("tAdm").innerHTML='<div class="msg"><b>Enquiry email</b> (shown in the footer for people with questions)<br><input id="enq" type="email" value="'+esc(enq||CONTACT_EMAIL)+'"><button id="enqSave">Save email</button></div>'+'<div id="repBox"></div><div id="bkBox" class="msg"></div>'+"<h2>Admin: all members</h2>"+q.docs.map(x=>{const d=x.data();return`<div class="mem"><img src="${d.photo}" alt=""><div><b>${esc(d.firstName)} ${esc(d.lastName)}</b> (${esc(d.clan)}) &middot; ${badge(d.status)}${d.role=="chief"?" &middot; CHIEF of "+esc(d.subclan):""}${d.deceased?" &middot; PASSED AWAY":""}<br><span class="mut">${esc((cs[x.id]||d).email)} &middot; ${esc((cs[x.id]||d).phone)}${(cs[x.id]||d).phone?` (<a href="https://wa.me/${esc(((cs[x.id]||d).phone).replace(/\D/g,""))}">WhatsApp</a>)`:""} &middot; address: ${esc((ad[x.id]||{}).text)||"-"} &middot; father clan: ${esc(d.fatherClan)||"-"} / grandfather: ${esc(d.grandfatherClan)||"-"}<br>${esc(d.why)}${dupTxt(x.id,d)}</span><br><button data-a="approved" data-i="${x.id}">Approve</button> <button class="alt" data-a="rejected" data-i="${x.id}">Reject</button> <button class="alt" data-a="${d.deceased?"alive":"deceased"}" data-i="${x.id}">${d.deceased?"Mark alive":"Mark deceased"}</button> <button class="alt" data-a="delete" data-i="${x.id}">Delete</button> <button class="alt" data-a="death" data-i="${x.id}">Death date</button> <button class="alt" data-a="kids" data-i="${x.id}">Children</button><div id="kx_${x.id}"></div></div></div>`}).join("");
+ adminExtras();$("enqSave").onclick=async()=>{const v=$("enq").value.trim();try{await db.collection("public").doc("contact").set({email:v});$("contact").textContent=v||CONTACT_EMAIL;$("contact").href="mailto:"+(v||CONTACT_EMAIL);dlgAlert("Saved.")}catch(e){dlgAlert("Not saved: "+e.message)}};
+ $("tAdm").querySelectorAll("button[data-a]").forEach(b=>b.onclick=async()=>{const r=db.collection("members").doc(b.dataset.i);try{const a=b.dataset.a;if(a=="kids"){const box=$("kx_"+b.dataset.i),col=db.collection("kids").doc(b.dataset.i).collection("items");const show=async()=>{const q=await col.get();box.innerHTML=q.empty?'<span class="mut">No children registered.</span>':q.docs.map(z=>{const k=z.data();return`<div>${esc(k.name)} ${k.dob?fmtD(k.dob):""}${k.deceased?` (passed away) <button class="alt" data-u="${z.id}">Undo</button>`:""} <button class="alt" data-x="${z.id}">Delete</button></div>`}).join("");box.querySelectorAll("[data-u]").forEach(u=>u.onclick=async()=>{await col.doc(u.dataset.u).update({deceased:false,deathDate:""});show()});box.querySelectorAll("[data-x]").forEach(u=>u.onclick=async()=>{if(await dlgConfirm("Delete this child?")){await col.doc(u.dataset.x).delete();show()}})};await show();return}if(a=="death"){const t=await dlgPrompt("Death date: type YYYY, MM/YYYY or DD/MM/YYYY. Leave empty to clear.");if(t===null)return;const x=t.trim();let dd="";if(/^\d{4}$/.test(x))dd=x;else if(/^\d\d\/\d{4}$/.test(x))dd=x.slice(3)+"-"+x.slice(0,2);else if(/^\d\d\/\d\d\/\d{4}$/.test(x))dd=x.slice(6)+"-"+x.slice(3,5)+"-"+x.slice(0,2);else if(x)return dlgAlert("Use YYYY, MM/YYYY or DD/MM/YYYY.");await r.update(dd?{deathDate:dd,deceased:true}:{deathDate:""});return admin()}if(a=="delete"){if(!await dlgConfirm("Delete this registration permanently?"))return;const bt=db.batch();bt.delete(r);bt.delete(db.collection("addresses").doc(b.dataset.i));bt.delete(db.collection("contacts").doc(b.dataset.i));bt.delete(db.collection("access").doc(b.dataset.i));await bt.commit();return admin()}await(a=="deceased"?r.update({deceased:true}):a=="alive"?r.update({deceased:false}):r.update({status:a}))}catch(e){dlgAlert("Not saved: "+e.message)}admin()})}
+
+startLang();
+</script></body></html>
