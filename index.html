@@ -77,7 +77,7 @@ footer{text-align:center;padding:18px;color:var(--mut);font-size:.88rem}
 <label for="cem">Public email</label><input id="cem" type="email"></div>
 <h2 style="margin-top:18px">Face photo *</h2>
 <p class="mut">Taken live with your camera. This prevents duplicate and fake accounts.</p>
-<video id="vid" playsinline muted class="hide"></video><canvas id="cv" width="320" height="320" class="hide"></canvas>
+<video id="vid" playsinline muted class="hide"></video><canvas id="cv" width="240" height="240" class="hide"></canvas>
 <button class="alt" id="bCam">Open camera</button><button id="bSnap" class="hide">Take photo</button>
 <button class="alt hide" id="bCamApp">Use my phone's camera app instead</button><input id="camFile" type="file" accept="image/*" capture="user" class="hide">
 <div id="rMsg" class="msg hide"></div>
@@ -124,6 +124,8 @@ const fmtP=t=>t?t.split("-").reverse().join("/"):"";
 const bornTxt=d=>d.dob&&(Date.now()-new Date(d.dob))/31557600000<18?d.dob.slice(0,4):fmtD(d.dob);
 const fmtD=i=>i?i.split("-").reverse().join("/"):"-";
 document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("dd")){let v=t.value.replace(/\D/g,"").slice(0,8);if(v.length>4)v=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);else if(v.length>2)v=v.slice(0,2)+"/"+v.slice(2);t.value=v}});
+const tokenize=(a,b,c,o)=>{const w=[a,b,c,...String(o||"").split(/[,;\s]+/)].map(x=>String(x||"").toLowerCase().replace(/[^a-z]/g,"")).filter(x=>x.length>=2),t=new Set();w.forEach(x=>{t.add(x);t.add(key(x))});return[...t].slice(0,40)};
+const idxHelp=e=>{const m=/https:\/\/\S+/.exec((e&&e.message)||"");return m?'Search needs a one-time setup. <a href="'+m[0].replace(/[).,]+$/,"")+'" target="_blank">Tap here to create it</a>, press Create, wait a minute, then try again.':esc((e&&e.message)||"Could not load.")};
 const relKey=(a,b)=>{const x=key(a),y=key(b);return x?x+(y?"|"+y:""):""};
 const normPhone=raw=>{let t=(raw||"").trim();if(!t)return{ok:true,phone:""};
  t=t.replace(/[\s\-().]/g,"");
@@ -170,7 +172,9 @@ function resetReg(){
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  ["vid","cv"].forEach(i=>$(i).classList.add("hide"));$("bSnap").classList.add("hide");$("rMsg").classList.add("hide")}
 auth.onAuthStateChanged(async u=>{me=u;if(!u){resetReg();$("pw").value="";mine=null;return show("vAuth")}
- const s=await db.collection("members").doc(u.uid).get();s.exists?(show("vApp"),tab("tMe"),profile(s.data())):(resetReg(),show("vReg"),$("vfy").classList.toggle("hide",!!u.emailVerified))});
+ const s=await db.collection("members").doc(u.uid).get();
+ if(s.exists&&!s.data().tokens){try{const d0=s.data();await db.collection("members").doc(u.uid).update({tokens:tokenize(d0.firstName,d0.lastName,d0.clan,d0.otherNames)})}catch(e){}}
+ s.exists?(show("vApp"),tab("tMe"),profile(s.data())):(resetReg(),show("vReg"),$("vfy").classList.toggle("hide",!!u.emailVerified))});
 $("vfyOk").onclick=async()=>{try{await me.reload();await me.getIdToken(true)}catch(e){}if(me.emailVerified){$("vfy").classList.add("hide");say("rMsg","Email verified. You can submit your registration now.")}else dlgAlert("Not verified yet. Open the email from Firebase, tap the link, then press this button again.")};
 $("vfyRe").onclick=()=>me.sendEmailVerification().then(()=>dlgAlert("Link sent. Check your inbox and Spam.")).catch(e=>dlgAlert(e.message));
 // dynamic lists
@@ -193,9 +197,9 @@ $("bCam").onclick=async()=>{
  const pl=$("vid").play();if(pl&&pl.catch)pl.catch(()=>{});
  $("bSnap").classList.remove("hide")};
 $("bCamApp").onclick=()=>$("camFile").click();
-$("camFile").onchange=async()=>{const f=$("camFile").files[0];if(!f)return;photo=await small(f);const im=new Image();im.onload=()=>{$("cv").getContext("2d").drawImage(im,0,0,320,320);$("cv").classList.remove("hide")};im.src=photo;$("vid").classList.add("hide");$("rMsg").classList.add("hide");if(stream)stream.getTracks().forEach(t=>t.stop())};
+$("camFile").onchange=async()=>{const f=$("camFile").files[0];if(!f)return;photo=await small(f,240);const im=new Image();im.onload=()=>{$("cv").getContext("2d").drawImage(im,0,0,240,240);$("cv").classList.remove("hide")};im.src=photo;$("vid").classList.add("hide");$("rMsg").classList.add("hide");if(stream)stream.getTracks().forEach(t=>t.stop())};
 if(/FBAN|FBAV|Instagram|TikTok|musical_ly|Snapchat|Line\//i.test(navigator.userAgent))$("inApp").classList.remove("hide");
-$("bSnap").onclick=()=>{const v=$("vid"),c=$("cv"),s=Math.min(v.videoWidth,v.videoHeight);c.getContext("2d").drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,320,320);photo=c.toDataURL("image/jpeg",.6);c.classList.remove("hide");v.classList.add("hide");stream.getTracks().forEach(t=>t.stop());$("bSnap").classList.add("hide")};
+$("bSnap").onclick=()=>{const v=$("vid"),c=$("cv"),s=Math.min(v.videoWidth,v.videoHeight);c.getContext("2d").drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,240,240);photo=c.toDataURL("image/jpeg",.6);c.classList.remove("hide");v.classList.add("hide");stream.getTracks().forEach(t=>t.stop());$("bSnap").classList.add("hide")};
 $("bSave").onclick=async()=>{
  if(!me.emailVerified){try{await me.reload()}catch(e){}if(!me.emailVerified){$("vfy").classList.remove("hide");return say("rMsg","Verify your email first, then submit again.",1)}}
  try{await me.getIdToken(true)}catch(e){}
@@ -216,7 +220,7 @@ $("bSave").onclick=async()=>{
  const kids=await Promise.all([...document.querySelectorAll(".kid")].filter(r=>r.children[0].value.trim()).map(async r=>({name:r.children[0].value.trim(),dob:parseDob(r.children[1].value)||"",photo:await small(r.children[2].files[0])})));
  const faPhoto=await small($("faP").files[0]),moPhoto=await small($("moP").files[0]);
  const sibs=[...document.querySelectorAll(".sib")].map(r=>({name:r.children[0].value.trim(),type:r.children[1].value,sex:r.children[2].value})).filter(s=>s.name);
- const doc={faPhoto,moPhoto,uid:me.uid,grandfatherName:g("gfn"),grandmotherName:g("gmn"),relKey:relKey(g("gfn"),g("gmn")),photoAt:Date.now(),consentAt:Date.now(),maritalHistory:[{status:g("mar"),at:Date.now()}],firstName:g("fn"),lastName:g("ln"),clan,clanMatch:m||mf||mg||"",otherNames:g("other"),dob,gender:g("gen"),marital:g("mar"),fatherName:g("fa"),fatherClan:g("fac"),grandfatherClan:g("gfc"),fatherAlive:$("faLive").checked,motherName:g("mo"),motherAlive:$("moLive").checked,siblings:sibs,photo,status,why,deceased:false,created:Date.now(),role:isCh?"chief":"member",...(isCh?{subclan:g("csub"),seat:g("cseat"),county:g("ccounty"),cPhone:g("cph"),cEmail:g("cem")}:{})};
+ const doc={tokens:tokenize(g("fn"),g("ln"),clan,g("other")),faPhoto,moPhoto,uid:me.uid,grandfatherName:g("gfn"),grandmotherName:g("gmn"),relKey:relKey(g("gfn"),g("gmn")),photoAt:Date.now(),consentAt:Date.now(),maritalHistory:[{status:g("mar"),at:Date.now()}],firstName:g("fn"),lastName:g("ln"),clan,clanMatch:m||mf||mg||"",otherNames:g("other"),dob,gender:g("gen"),marital:g("mar"),fatherName:g("fa"),fatherClan:g("fac"),grandfatherClan:g("gfc"),fatherAlive:$("faLive").checked,motherName:g("mo"),motherAlive:$("moLive").checked,siblings:sibs,photo,status,why,deceased:false,created:Date.now(),role:isCh?"chief":"member",...(isCh?{subclan:g("csub"),seat:g("cseat"),county:g("ccounty"),cPhone:g("cph"),cEmail:g("cem")}:{})};
  try{const b=db.batch();b.set(db.collection("members").doc(me.uid),doc);b.set(db.collection("contacts").doc(me.uid),{uid:me.uid,phone:ph.phone,email:me.email});b.set(db.collection("access").doc(me.uid),{contactsPublic:false,contactsAllowed:[],kidsAllowed:[]});kids.forEach(k=>b.set(db.collection("kids").doc(me.uid).collection("items").doc(),{name:k.name,dob:k.dob||"",photo:k.photo||"",deceased:false,deathDate:"",created:Date.now()}));b.set(db.collection("addresses").doc(me.uid),{text:g("ad"),public:isCh||$("adPub").checked,changedAt:Date.now()});await b.commit();show("vApp");tab("tMe");profile(doc)}catch(e){say("rMsg",e.message,1)}};
 // app tabs
 const tab=t=>{["tMe","tDir","tChief","tStr","tMeet","tDon","tReq","tFam","tAnn","tLine","tAdm"].forEach(x=>$(x).classList.toggle("hide",x!==t));if(t=="tDir")directory();if(t=="tChief")chiefs();if(t=="tStr")structure();if(t=="tMeet")meetings();if(t=="tDon")donate();if(t=="tReq")requests();if(t=="tAnn")announcements();if(t=="tFam")family();if(t=="tLine")line();if(t=="tAdm")admin()};
@@ -227,11 +231,23 @@ let mine=null;
 function profile(d){mine=d;$("nAdm").classList.toggle("hide",me.email!=ADMIN_EMAIL);$("nLine").classList.toggle("hide",!(d.role=="chief"&&d.status=="approved"));$("nReq").classList.toggle("hide",d.status!="approved");$("nAnn").classList.toggle("hide",d.status!="approved");$("nFam").classList.toggle("hide",d.status!="approved");$("nDon").classList.toggle("hide",!(d.status=="approved"&&(Date.now()>=LAUNCH+31557600000||me.email==ADMIN_EMAIL)));
  $("tMe").innerHTML=`<div id="rel"></div><h2>${esc(d.firstName)} ${esc(d.lastName)} (${esc(d.clan)})</h2><div class="mem"><img src="${d.photo}" alt="Your photo"><div><b>${badge(d.status)}${d.deceased?" &middot; Passed away":""}</b><br><span class="mut">${esc(d.why)}</span></div></div>
  <p>Gender: ${esc(d.gender)}<br>Marital status: ${esc(d.marital)}${(d.maritalHistory||[]).length>1?" <span class=\"mut\">("+d.maritalHistory.map(h=>esc(h.status)+", "+new Date(h.at).toLocaleDateString()).join(" &rarr; ")+")</span>":""}<br>Born: ${fmtD(d.dob)}${d.deathDate?" &middot; Died: "+fmtP(d.deathDate):""}<br>Father: ${esc(d.fatherName)||"-"} (${d.fatherAlive?"alive":"deceased"})<br>Mother: ${esc(d.motherName)||"-"} (${d.motherAlive?"alive":"deceased"})<br>Grandfather: ${esc(d.grandfatherName)||"-"}<br>Grandmother: ${esc(d.grandmotherName)||"-"}<br>Siblings: ${(d.siblings||[]).length}<br>Phone: <span id="myph">-</span><br>Email: <span id="myem">-</span></p><div>${[["Father",d.faPhoto],["Mother",d.moPhoto]].filter(x=>x[1]).map(x=>`<span class="mut" style="display:inline-block;text-align:center;margin-right:8px"><img src="${x[1]}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover"><br>${esc(x[0])}</span>`).join("")}</div><button id="bEdit" class="alt">Edit my profile</button><div id="kidsBox"></div>`;$("bEdit").onclick=editProfile;if(d.status=="approved")relatives(d);migrate(d);myContacts();kidsManager();reqCount()}
+let dirLast=null,dirTimer=null;
 async function directory(){const me2=(await db.collection("members").doc(me.uid).get()).data();
  if(me2.status!="approved"){$("tDir").innerHTML="<h2>Clan members</h2><p>You can see other members after the admin approves your registration.</p>";return}
- const q=await db.collection("members").where("status","==","approved").get();
- $("tDir").innerHTML='<h2>Clan members</h2><input id="dq" placeholder="Search by name or clan" style="margin-bottom:10px">'+q.docs.map(x=>card(x.data())).join("");
- $("dq").oninput=()=>{const t=$("dq").value.toLowerCase().trim();document.querySelectorAll("#tDir details.mem").forEach(e=>e.style.display=e.textContent.toLowerCase().includes(t)?"block":"none")}}
+ $("tDir").innerHTML='<h2>Clan members</h2><input id="dq" placeholder="Search by name or clan" style="margin-bottom:10px"><div id="dList"></div><div id="dMsg" class="mut"></div><button class="alt hide" id="dMore">Load more</button>';
+ $("dq").oninput=()=>{clearTimeout(dirTimer);dirTimer=setTimeout(()=>dirLoad(true),400)};$("dMore").onclick=()=>dirLoad(false);dirLoad(true)}
+async function dirLoad(reset){
+ const words=$("dq").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ if(reset){dirLast=null;$("dList").innerHTML="";$("dMsg").textContent="Loading..."}
+ let q=db.collection("members").where("status","==","approved");
+ if(words.length)q=q.where("tokens","array-contains",key(words[0]));
+ if(dirLast)q=q.startAfter(dirLast);
+ try{const sn=await q.limit(20).get();let docs=sn.docs;
+  if(words.length>1)docs=docs.filter(x=>{const all=(x.data().tokens||[]).join(" ");return words.slice(1).every(w=>all.includes(w)||all.includes(key(w)))});
+  $("dList").insertAdjacentHTML("beforeend",docs.map(x=>card(x.data())).join(""));
+  if(sn.docs.length)dirLast=sn.docs[sn.docs.length-1];
+  $("dMore").classList.toggle("hide",sn.size<20);$("dMsg").textContent=$("dList").children.length?"":"No members found."}
+ catch(e){$("dMsg").innerHTML=idxHelp(e)}}
 let myC={phone:"",email:""};
 const parseDeath=t=>{const x=(t||"").trim();if(!x)return"";if(/^\d{4}$/.test(x))return x;if(/^\d\d\/\d{4}$/.test(x))return x.slice(3)+"-"+x.slice(0,2);if(/^\d\d\/\d\d\/\d{4}$/.test(x))return x.slice(6)+"-"+x.slice(3,5)+"-"+x.slice(0,2);return false};
 async function myContacts(){try{const c=(await db.collection("contacts").doc(me.uid).get()).data()||{};myC=c;if($("myph"))$("myph").textContent=c.phone||"-";if($("myem"))$("myem").textContent=c.email||"-"}catch(e){}}
@@ -277,50 +293,55 @@ async function answer(id,ok){
  if(ok)b.set(db.collection("access").doc(me.uid),{[({kids:"kidsAllowed",address:"addressAllowed"})[d.kind]||"contactsAllowed"]:firebase.firestore.FieldValue.arrayUnion(d.from)},{merge:true});
  try{await b.commit()}catch(e){dlgAlert("Not saved: "+e.message)}requests();reqCount()}
 async function family(){
- const isA=me.email==ADMIN_EMAIL,isC=mine&&mine.role=="chief"&&mine.status=="approved",L=db.collection("links");
- let P={},links=[];
- try{(await db.collection("members").where("status","==","approved").get()).docs.forEach(x=>{const d=x.data();P[d.uid]=d});links=(await L.get()).docs.map(x=>({id:x.id,...x.data()}))}
+ const isA=me.email==ADMIN_EMAIL,isC=mine&&mine.role=="chief"&&mine.status=="approved",L=db.collection("links"),nm=t=>esc(t||"a member");
+ let my=null;
+ try{const g=await L.doc(me.uid).get();my=g.exists?g.data():null}
  catch(e){$("tFam").innerHTML="<h2>Family line</h2><p>Available after the admin approves your registration.</p>";return}
- const conf=links.filter(l=>l.status=="confirmed"&&P[l.child]&&P[l.father]),kids={},up={};
- conf.forEach(l=>{(kids[l.father]=kids[l.father]||[]).push(l.child);up[l.child]=l.father});
- Object.values(kids).forEach(a=>a.sort((x,y)=>(P[x].dob||"").localeCompare(P[y].dob||"")));
- const desc=new Set(),walk=u=>(kids[u]||[]).forEach(k=>{if(!desc.has(k)){desc.add(k);walk(k)}});walk(me.uid);
- const nm=u=>P[u]?esc(P[u].firstName)+" "+esc(P[u].lastName):"a member";
- const life=q=>(q.dob||"").slice(0,4)+(q.deathDate?" &ndash; "+q.deathDate.slice(0,4):q.deceased?" &ndash; ?":"");
- let root=me.uid;const seenUp=new Set([root]);while(up[root]&&!seenUp.has(up[root])){root=up[root];seenUp.add(root)}
- const seen=new Set();let depth=0;
- const node=(u,d)=>{if(!P[u]||seen.has(u))return"";seen.add(u);depth=Math.max(depth,d);const ks=(kids[u]||[]).map(k=>node(k,d+1)).join(""),q=P[u],lb=`<b>${esc(q.firstName)} ${esc(q.lastName)}</b> <span class="mut">${life(q)}</span>${u==me.uid?' <span class="mut">(you)</span>':""}`;
-  return ks?`<details open><summary style="cursor:pointer">${lb}</summary><div style="margin-left:14px;border-left:1px solid var(--line);padding-left:8px">${ks}</div></details>`:`<div style="padding:4px 0 4px 14px">${lb}</div>`};
- const tree=node(root,1);
- const my=links.find(l=>l.child==me.uid);
+ const chain=[];let cur=my&&my.status=="confirmed"?my:null;const seen=new Set([me.uid]);
+ try{while(cur&&chain.length<40&&!seen.has(cur.father)){chain.unshift({uid:cur.father,name:cur.fatherName});seen.add(cur.father);const g=await L.doc(cur.father).get();cur=g.exists&&g.data().status=="confirmed"?g.data():null}}catch(e){}
+ const path=[...chain,{uid:me.uid,name:(mine.firstName||"")+" "+(mine.lastName||""),me:true}];
+ const node=i=>i>=path.length?"":`<div style="margin-left:${i?14:0}px;${i?"border-left:1px solid var(--line);padding-left:8px":""}"><div style="padding:4px 0"><b>${nm(path[i].name)}</b>${path[i].me?' <span class="mut">(you)</span>':""} <button class="alt" style="padding:2px 8px;margin:0 0 0 6px" data-ch="${esc(path[i].uid)}">Children</button><div class="kx"></div></div>${node(i+1)}</div>`;
  let h="<h2>Family line</h2><p class=\"mut\">Link your father so the clan can see the line from your oldest registered ancestor down to the youngest.</p>";
- if(my&&my.status=="confirmed")h+=`<p>Your father: <b>${nm(my.father)}</b> (confirmed)</p>`;
- else if(my&&my.status=="pending")h+=`<p>Waiting for <b>${nm(my.father)}</b> to confirm that he is your father.</p><button class="alt" id="fCancel">Cancel request</button>`;
- else{if(my)h+=`<p class="err">${nm(my.father)} did not confirm. You can choose again.</p>`;
-  const opts=Object.values(P).filter(q=>q.gender=="Male"&&q.uid!=me.uid&&!desc.has(q.uid)).sort((a,b)=>(a.firstName+a.lastName).localeCompare(b.firstName+b.lastName));
-  h+=`<label for="fl">My father is</label><select id="fl"><option value="">Choose a registered member</option>${opts.map(q=>`<option value="${esc(q.uid)}">${esc(q.firstName)} ${esc(q.lastName)} (${esc(q.clan)}) ${life(q)}</option>`).join("")}</select><button id="fSend">Ask him to confirm</button><div id="fMsg" class="msg err hide"></div>`}
- const inc=links.filter(l=>l.father==me.uid&&l.status=="pending");
+ if(my&&my.status=="confirmed")h+=`<p>Your father: <b>${nm(my.fatherName)}</b> (confirmed)</p>`;
+ else if(my&&my.status=="pending")h+=`<p>Waiting for <b>${nm(my.fatherName)}</b> to confirm that he is your father.</p><button class="alt" id="fCancel">Cancel request</button>`;
+ else{if(my)h+=`<p class="err">${nm(my.fatherName)} did not confirm. You can choose again.</p>`;
+  h+=`<label for="fq">My father is (type his name)</label><input id="fq" placeholder="Search registered men by name"><select id="fl"><option value="">Search first, then choose</option></select><button id="fSend">Ask him to confirm</button><div id="fMsg" class="msg err hide"></div>`}
+ let inc=[],rev=[];
+ try{inc=(await L.where("father","==",me.uid).where("status","==","pending").limit(20).get()).docs.map(x=>({id:x.id,...x.data()}))}catch(e){}
+ if(isA||isC)try{rev=(await L.where("status","==","pending").limit(30).get()).docs.map(x=>({id:x.id,...x.data()})).filter(l=>l.father!=me.uid&&l.child!=me.uid)}catch(e){}
  if(inc.length)h+="<h2 style=\"margin-top:18px\">Say you are their father</h2>"+inc.map(l=>`<div class="mem"><div><b>${esc(l.childName)}</b><br><button data-f="${l.id}" data-v="1">Confirm</button> <button class="alt" data-f="${l.id}" data-v="0">Reject</button></div></div>`).join("");
- const rev=(isA||isC)?links.filter(l=>l.status=="pending"&&l.father!=me.uid&&l.child!=me.uid):[];
  if(rev.length)h+="<h2 style=\"margin-top:18px\">Waiting for a chief or the admin</h2><p class=\"mut\">Use this when the father is deceased or cannot confirm.</p>"+rev.map(l=>`<div class="mem"><div><b>${esc(l.childName)}</b> says father is <b>${esc(l.fatherName)}</b><br><button data-f="${l.id}" data-v="1">Confirm</button> <button class="alt" data-f="${l.id}" data-v="0">Reject</button></div></div>`).join("");
- h+=`<h2 style="margin-top:18px">Your line</h2><p class="mut">Starts with ${nm(root)}${root==me.uid?" (you)":""}. ${seen.size} registered member${seen.size==1?"":"s"}, ${depth} generation${depth==1?"":"s"}.</p>${tree}`;
- if(isA&&conf.length)h+=`<details style="margin-top:18px"><summary style="cursor:pointer">Manage confirmed links (admin)</summary>${conf.map(l=>`<div class="mem"><div>${nm(l.child)} &rarr; father ${nm(l.father)} <button class="alt" data-rm="${l.id}">Remove</button></div></div>`).join("")}</details>`;
+ h+=`<h2 style="margin-top:18px">Your line</h2><p class="mut">Starts with ${nm(path[0].name)}${path[0].me?" (you)":""}. ${path.length} generation${path.length==1?"":"s"} from there down to you. Tap Children to open each branch.</p>${node(0)}`;
  $("tFam").innerHTML=h;
+ const kidsOf=async(uid,box)=>{box.innerHTML='<span class="mut">Loading...</span>';
+  try{const sn=await L.where("father","==",uid).where("status","==","confirmed").limit(50).get();
+   box.innerHTML=sn.empty?'<span class="mut">No registered children yet.</span>':sn.docs.map(x=>{const l=x.data();return`<div style="margin:4px 0 4px 14px">${nm(l.childName)}${l.child==me.uid?' <span class="mut">(you)</span>':""} <button class="alt" style="padding:2px 8px;margin:0 0 0 6px" data-ch="${esc(l.child)}">Children</button><div class="kx"></div></div>`}).join("");
+   wireCh(box)}catch(e){box.textContent=e.message}};
+ const wireCh=root=>root.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{const box=b.nextElementSibling;if(box.dataset.open){box.innerHTML="";delete box.dataset.open;return}box.dataset.open=1;kidsOf(b.dataset.ch,box)});
+ wireCh($("tFam"));
+ const meBtn=$("tFam").querySelector('[data-ch="'+me.uid+'"]');if(meBtn)meBtn.click();
+ const FP={};let fT=null;
+ if($("fq"))$("fq").oninput=()=>{clearTimeout(fT);fT=setTimeout(async()=>{const w=$("fq").value.trim().toLowerCase().split(/\s+/).filter(Boolean),sel=$("fl");
+  if(!w.length){sel.innerHTML='<option value="">Search first, then choose</option>';return}
+  try{const sn=await db.collection("members").where("status","==","approved").where("gender","==","Male").where("tokens","array-contains",key(w[0])).limit(10).get();
+   const ds=sn.docs.map(x=>x.data()).filter(d=>d.uid!=me.uid&&w.slice(1).every(t=>(d.tokens||[]).join(" ").includes(key(t))));ds.forEach(d=>FP[d.uid]=d);
+   sel.innerHTML=ds.length?'<option value="">Choose from the results</option>'+ds.map(d=>`<option value="${esc(d.uid)}">${esc(d.firstName)} ${esc(d.lastName)} (${esc(d.clan)}) ${esc((d.dob||"").slice(0,4))}</option>`).join(""):'<option value="">No matching men found</option>'}
+  catch(e){$("fMsg").innerHTML=idxHelp(e);$("fMsg").classList.remove("hide")}},400)};
  if($("fSend"))$("fSend").onclick=async()=>{const f=$("fl").value;if(!f)return say("fMsg","Choose your father from the list.",1);
-  try{await L.doc(me.uid).set({child:me.uid,childName:(mine.firstName||"")+" "+(mine.lastName||""),father:f,fatherName:(P[f].firstName||"")+" "+(P[f].lastName||""),status:"pending",created:Date.now()});family()}catch(e){say("fMsg",e.message,1)}};
+  try{let c=f,hop=0,bad=false;while(c&&hop<40){if(c==me.uid){bad=true;break}const g=await L.doc(c).get();c=g.exists&&g.data().status=="confirmed"?g.data().father:null;hop++}
+   if(bad)return say("fMsg","That member is your descendant, so he cannot be your father.",1);
+   await L.doc(me.uid).set({child:me.uid,childName:(mine.firstName||"")+" "+(mine.lastName||""),father:f,fatherName:(FP[f].firstName||"")+" "+(FP[f].lastName||""),status:"pending",created:Date.now()});family()}catch(e){say("fMsg",e.message,1)}};
  if($("fCancel"))$("fCancel").onclick=async()=>{try{await L.doc(me.uid).delete()}catch(e){dlgAlert(e.message)}family()};
- $("tFam").querySelectorAll("[data-f]").forEach(b=>b.onclick=async()=>{try{await L.doc(b.dataset.f).update({status:b.dataset.v=="1"?"confirmed":"rejected",confirmedBy:me.uid,confirmedAt:Date.now()})}catch(e){dlgAlert("Not saved: "+e.message)}family();reqCount()});
- $("tFam").querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{if(!await dlgConfirm("Remove this family link?"))return;try{await L.doc(b.dataset.rm).delete()}catch(e){dlgAlert(e.message)}family()})}
+ $("tFam").querySelectorAll("[data-f]").forEach(b=>b.onclick=async()=>{try{await L.doc(b.dataset.f).update({status:b.dataset.v=="1"?"confirmed":"rejected",confirmedBy:me.uid,confirmedAt:Date.now()})}catch(e){dlgAlert("Not saved: "+e.message)}family();reqCount()})}
 async function announcements(){
  const isA=me.email==ADMIN_EMAIL,canC=isA||(mine&&mine.role=="chief"&&mine.status=="approved"),get=async q=>{try{return(await q.get()).docs.map(x=>({id:x.id,...x.data()}))}catch(e){return[]}},A=db.collection("announcements");
- let people=[];try{people=(await db.collection("members").where("status","==","approved").get()).docs.map(x=>x.data()).filter(d=>!d.deceased&&d.uid!=me.uid).sort((a,b)=>(a.firstName+a.lastName).localeCompare(b.firstName+b.lastName))}catch(e){}
  const done=(await get(A.where("status","==","confirmed"))).sort((a,b)=>b.created-a.created),own=(await get(A.where("by","==",me.uid))).filter(x=>x.status!="confirmed").sort((a,b)=>b.created-a.created),pend=canC?(await get(A.where("status","==","pending"))).sort((a,b)=>a.created-b.created):[];
  const KL={death:"A passing",birth:"A birth",marriage:"A marriage",news:"Clan news"},kd=x=>(x.kind||"death")=="death";
  const line=x=>`<span class="mut">${KL[x.kind||"death"]}</span><br>`+(kd(x)?`<b>${esc(x.personName)}</b><br>Passed away: ${fmtP(x.when)}`:`<b>${esc(x.title)}</b>${x.when?`<br>${fmtP(x.when)}`:""}`)+(x.note?`<br><span class="mut">${esc(x.note)}</span>`:"");
  const card2=x=>`<div class="mem"><div>${line(x)}<br><span class="mut">Announced by ${esc(x.byName)}, confirmed by ${esc(x.confirmedByName||"")}</span></div></div>`;
  $("tAnn").innerHTML=`<h2>Make an announcement</h2><p class="mut">Any member can announce a passing, a birth, a marriage or clan news. The admin or a chief confirms it before everyone sees it. Posts by the admin, and news, births and marriages posted by chiefs, show straight away.</p>
  <label for="ak">What is it about?</label><select id="ak"><option value="death">A passing</option><option value="birth">A birth</option><option value="marriage">A marriage</option><option value="news">Other clan news or event</option></select>
- <div id="aDeath"><label for="ap">Registered member</label><select id="ap"><option value="">Not registered (type the name below)</option>${people.map(p=>`<option value="${esc(p.uid)}">${esc(p.firstName)} ${esc(p.lastName)} (${esc(p.clan)})</option>`).join("")}</select>
+ <div id="aDeath"><label for="aq2">Registered member (type a name to search)</label><input id="aq2" placeholder="Search a registered member by name"><select id="ap"><option value="">Not registered (type the name below)</option></select>
  <label for="an">Name, if not registered</label><input id="an"></div>
  <div id="aOther" class="hide"><label for="at">Title *</label><input id="at" placeholder="For example: Birth of a baby girl to Mr and Mrs ..."></div>
  <label for="aw">Date <span id="awr">*</span></label><input id="aw" inputmode="numeric" placeholder="YYYY, MM/YYYY or DD/MM/YYYY">
@@ -331,6 +352,12 @@ async function announcements(){
  +`<h2 style="margin-top:18px">In memoriam</h2>`+(done.filter(kd).length?done.filter(kd).map(card2).join(""):"<p>No confirmed announcements yet.</p>")
  +(done.filter(x=>!kd(x)).length?`<h2 style="margin-top:18px">Clan news</h2>`+done.filter(x=>!kd(x)).map(card2).join(""):"");
  $("ak").onchange=()=>{const d=$("ak").value=="death";$("aDeath").classList.toggle("hide",!d);$("aOther").classList.toggle("hide",d);$("awr").textContent=d?"*":"(optional)"};
+ let aT=null;$("aq2").oninput=()=>{clearTimeout(aT);aT=setTimeout(async()=>{const w=$("aq2").value.trim().toLowerCase().split(/\s+/).filter(Boolean),sel=$("ap"),keep='<option value="">Not registered (type the name below)</option>';
+  if(!w.length){sel.innerHTML=keep;return}
+  try{const sn=await db.collection("members").where("status","==","approved").where("tokens","array-contains",key(w[0])).limit(10).get();
+   const ds=sn.docs.map(x=>x.data()).filter(d=>!d.deceased&&d.uid!=me.uid&&w.slice(1).every(t=>(d.tokens||[]).join(" ").includes(key(t))));
+   sel.innerHTML=keep+ds.map(p=>`<option value="${esc(p.uid)}">${esc(p.firstName)} ${esc(p.lastName)} (${esc(p.clan)})</option>`).join("");if(ds.length)sel.value=ds[0].uid}
+  catch(e){sel.innerHTML=keep}},400)};
  $("aSend").onclick=async()=>{const k=$("ak").value,dth=k=="death",raw=$("aw").value.trim(),w=raw?parseDeath(raw):"",sel=$("ap"),uid=dth?sel.value:"",nm=dth?(uid?sel.options[sel.selectedIndex].text.replace(/ \([^)]*\)$/,""):$("an").value.trim()):"",ti=dth?"":$("at").value.trim();
   if(dth&&!nm)return say("aMsg","Choose a registered member or type the name.",1);
   if(!dth&&!ti)return say("aMsg","Enter a title for the announcement.",1);
@@ -343,7 +370,7 @@ async function announcements(){
   bt.update(A.doc(x.id),{status:ok?"confirmed":"rejected",confirmedBy:me.uid,confirmedByName:isA?"Admin":(mine.firstName||"")+" "+(mine.lastName||"")+" (chief)",confirmedAt:Date.now()});
   if(ok&&x.personUid&&kd(x))bt.update(db.collection("members").doc(x.personUid),{deceased:true,deathDate:x.when});
   try{await bt.commit()}catch(e){dlgAlert("Not saved: "+e.message)}announcements()})}
-async function reqCount(){if(me.email==ADMIN_EMAIL){try{const q=await db.collection("members").where("status","==","pending").get();let n=q.size;try{n+=(await db.collection("reports").where("status","==","open").get()).size}catch(e){}$("nAdm").textContent=n?"Admin ("+n+")":"Admin"}catch(e){}}try{const q=await db.collection("requests").where("to","==",me.uid).where("status","==","pending").get();$("nReq").textContent=q.size?"Requests ("+q.size+")":"Requests"}catch(e){}try{const q=await db.collection("links").where("father","==",me.uid).where("status","==","pending").get();$("nFam").textContent=q.size?"Family line ("+q.size+")":"Family line"}catch(e){}}
+async function reqCount(){if(me.email==ADMIN_EMAIL){try{const q=await db.collection("members").where("status","==","pending").limit(100).get();let n=q.size;try{n+=(await db.collection("reports").where("status","==","open").get()).size}catch(e){}$("nAdm").textContent=n?"Admin ("+n+")":"Admin"}catch(e){}}try{const q=await db.collection("requests").where("to","==",me.uid).where("status","==","pending").get();$("nReq").textContent=q.size?"Requests ("+q.size+")":"Requests"}catch(e){}try{const q=await db.collection("links").where("father","==",me.uid).where("status","==","pending").get();$("nFam").textContent=q.size?"Family line ("+q.size+")":"Family line"}catch(e){}}
 const SEVEN=220898664000,LAUNCH=new Date("2026-11-29").getTime();
 async function donate(){
  const isA=me.email==ADMIN_EMAIL;let m=[];
@@ -361,7 +388,7 @@ async function donate(){
 const card=d=>`<details class="mem" style="display:block" data-uid="${d.uid}"><summary style="cursor:pointer;display:flex;gap:10px;align-items:center"><img src="${d.photo}" alt=""><span><b>${esc(d.firstName)} ${esc(d.lastName)}</b> (${esc(d.clan)})<br><span class="mut">${esc(d.gender)} &middot; ${esc(d.marital)}<br>Born: ${bornTxt(d)}${d.deathDate?" &middot; Died: "+fmtP(d.deathDate):d.deceased?" &middot; Passed away":""}</span></span></summary><p>Father: ${esc(d.fatherName)||"-"}<br>Mother: ${esc(d.motherName)||"-"}<br>Grandfather: ${esc(d.grandfatherName)||"-"}<br>Grandmother: ${esc(d.grandmotherName)||"-"}<br>Siblings: ${(d.siblings||[]).map(x=>esc(x.name)).join(", ")||"-"}</p><div class="ex"></div></details>`;
 async function relatives(d){const el=$("rel");if(!el)return;
  if(!d.relKey){el.innerHTML='<div class="msg"><b>You are registered and approved.</b><br>Add your grandfather\'s name (and your grandmother\'s if you know it) in Edit my profile to find your closest relatives.</div>';return}
- try{const q=await db.collection("members").where("relKey","==",d.relKey).where("status","==","approved").get(),r=q.docs.filter(x=>x.id!=me.uid).map(x=>x.data());
+ try{const q=await db.collection("members").where("relKey","==",d.relKey).where("status","==","approved").limit(30).get(),r=q.docs.filter(x=>x.id!=me.uid).map(x=>x.data());
   el.innerHTML='<div class="msg"><b>You are registered and approved.</b><br>Your closest relatives (same grandfather and grandmother):</div>'+(r.length?r.map(card).join(""):'<p class="mut">No relatives found yet. They appear when family members register.</p>')}catch(e){}}
 async function editProfile(){
  const a=(await db.collection("addresses").doc(me.uid).get()).data()||{text:"",public:false};
@@ -386,13 +413,13 @@ async function editProfile(){
  $("eSave").onclick=async()=>{const g=id=>$(id).value.trim();
   const ph2=normPhone(g("ep"));if(!ph2.ok)return say("eMsg","That phone number does not look valid. Use +256 7XX XXX XXX or 07XX XXX XXX, or leave it empty.",1);
   try{const upd={marital:g("em2"),fatherName:g("ef"),motherName:g("eo"),grandfatherName:g("eg"),grandmotherName:g("eh"),fatherAlive:$("efl").checked,motherAlive:$("eml").checked,relKey:relKey(g("eg"),g("eh"))};if(upd.marital!==mine.marital)upd.maritalHistory=[...(mine.maritalHistory||[{status:mine.marital,at:mine.created||Date.now()}]),{status:upd.marital,at:Date.now()}];
-   if(can&&$("eph")&&$("eph").files[0]){upd.photo=await small($("eph").files[0]);upd.photoAt=Date.now()}
+   if(can&&$("eph")&&$("eph").files[0]){upd.photo=await small($("eph").files[0],240);upd.photoAt=Date.now()}
    const b=db.batch();b.update(db.collection("members").doc(me.uid),upd);b.set(db.collection("contacts").doc(me.uid),{uid:me.uid,phone:ph2.phone,email:g("ee")||me.email});b.set(db.collection("access").doc(me.uid),{contactsPublic:$("ecp").checked},{merge:true});myC={phone:ph2.phone,email:g("ee")||me.email};const nt=canA?g("ea"):a.text,ad={text:nt,public:(mine.role=="chief")||$("eap").checked};if(a.changedAt)ad.changedAt=a.changedAt;if(canA&&nt!==a.text)ad.changedAt=Date.now();b.set(db.collection("addresses").doc(me.uid),ad);await b.commit();
    mine={...mine,...upd};profile(mine)}catch(e){say("eMsg",e.message,1)}}}
 async function meetings(){
  const canPost=me.email==ADMIN_EMAIL||(mine&&mine.role=="chief"&&mine.status=="approved");
  let list="";
- try{const q=await db.collection("meetings").orderBy("when").get(),now=Date.now()-864e5;
+ try{const q=await db.collection("meetings").where("when",">=",Date.now()-864e5).orderBy("when").limit(60).get(),now=Date.now()-864e5;
   const rows=q.docs.filter(x=>x.data().when>=now);
   list=rows.length?rows.map(x=>{const d=x.data(),del=(me.email==ADMIN_EMAIL||d.by==me.uid)?`<br><button class="alt" data-m="${x.id}">Delete</button>`:"";
    return`<div class="mem"><div><b>${esc(d.title)}</b><br>${new Date(d.when).toLocaleString([],{dateStyle:"full",timeStyle:"short"})}<br>${esc(d.place)}${d.details?"<br><span class=\"mut\">"+esc(d.details)+"</span>":""}<br><span class="mut">Posted by ${esc(d.byName)}</span>${del}</div></div>`}).join(""):"<p>No upcoming meetings.</p>"}
@@ -418,7 +445,7 @@ async function chiefs(){
  try{const q=await db.collection("members").where("role","==","chief").where("status","==","approved").get();
  $("tChief").innerHTML="<h2>Clan chiefs</h2>"+(q.empty?"<p>No chiefs have been verified yet.</p>":q.docs.map(x=>{const d=x.data();return`<div class="mem"><img src="${d.photo}" alt=""><div><b>${esc(d.firstName)} ${esc(d.lastName)}</b><br>${esc(d.subclan)}${d.seat?" &middot; "+esc(d.seat):""}${d.county?" &middot; "+esc(d.county):""}<br>${d.cPhone?`<a href="tel:${esc(d.cPhone)}">${esc(d.cPhone)}</a> `:""}${d.cEmail?`<a href="mailto:${esc(d.cEmail)}">${esc(d.cEmail)}</a>`:""}</div></div>`}).join(""))}
  catch(e){$("tChief").innerHTML="<h2>Clan chiefs</h2><p>You can see the chiefs after the admin approves your registration.</p>"}}
-const small=f=>new Promise(r=>{if(!f)return r("");const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=240;const s=Math.min(i.width,i.height);c.getContext("2d").drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,240,240);r(c.toDataURL("image/jpeg",.6))};i.src=URL.createObjectURL(f)});
+const small=(f,z=160)=>new Promise(r=>{if(!f)return r("");const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=z;const s=Math.min(i.width,i.height);c.getContext("2d").drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,z,z);r(c.toDataURL("image/jpeg",.6))};i.src=URL.createObjectURL(f)});
 async function line(){
  const q=await db.collection("lineMembers").where("chiefUid","==",me.uid).get();
  $("tLine").innerHTML=`<h2>My line: ${esc(mine.subclan)}</h2><p class="mut">Register the members of your line. Photos are optional.</p>
@@ -433,8 +460,8 @@ async function line(){
 async function adminExtras(){
  let reps=[];try{reps=(await db.collection("reports").where("status","==","open").get()).docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.created-a.created)}catch(e){}
  $("repBox").innerHTML=reps.length?"<h2>Reports ("+reps.length+")</h2>"+reps.map(r=>`<div class="mem"><div><b>${esc(r.aboutName)}</b> reported by ${esc(r.byName)}<br><span class="err">${esc(r.reason)}</span>${r.note?"<br>"+esc(r.note):""}<br><button class="alt" data-rj="${esc(r.about)}">Reject account</button> <button class="alt" data-rx="${esc(r.about)}">Delete account</button> <button class="alt" data-rr="${r.id}">Mark resolved</button></div></div>`).join(""):"";
- $("repBox").querySelectorAll("[data-rj]").forEach(b=>b.onclick=()=>{const t=document.querySelector('#tAdm button[data-a="rejected"][data-i="'+b.dataset.rj+'"]');if(t)t.click();else dlgAlert("Find this member in the list below.")});
- $("repBox").querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>{const t=document.querySelector('#tAdm button[data-a="delete"][data-i="'+b.dataset.rx+'"]');if(t)t.click();else dlgAlert("Find this member in the list below.")});
+ $("repBox").querySelectorAll("[data-rj]").forEach(b=>b.onclick=async()=>{if(!await dlgConfirm("Reject this account? The member will no longer see other members."))return;try{await db.collection("members").doc(b.dataset.rj).update({status:"rejected"})}catch(e){dlgAlert("Not saved: "+e.message);return}admin();reqCount()});
+ $("repBox").querySelectorAll("[data-rx]").forEach(b=>b.onclick=async()=>{if(!await dlgConfirm("Delete this account permanently?"))return;try{const bt=db.batch(),u=b.dataset.rx;bt.delete(db.collection("members").doc(u));["addresses","contacts","access"].forEach(c=>bt.delete(db.collection(c).doc(u)));await bt.commit()}catch(e){dlgAlert("Not saved: "+e.message);return}admin();reqCount()});
  $("repBox").querySelectorAll("[data-rr]").forEach(b=>b.onclick=async()=>{try{await db.collection("reports").doc(b.dataset.rr).update({status:"resolved"})}catch(e){dlgAlert("Not saved: "+e.message)}adminExtras();reqCount()});
  $("bkBox").innerHTML='<b>Backup and export</b><br><span class="mut">Firebase\'s free plan makes no automatic backups, so download one regularly and keep it somewhere safe. Use a web browser such as Chrome for downloads, not the Ngabi app.</span><br><button id="bkJ">Download full backup</button> <button class="alt" id="bkP">Backup with photos (large)</button> <button class="alt" id="bkC">Members list (CSV)</button><div id="bkMsg" class="mut" style="margin-top:6px"></div>';
  $("bkJ").onclick=()=>backup(false);$("bkP").onclick=()=>backup(true);$("bkC").onclick=membersCsv}
@@ -454,15 +481,39 @@ async function membersCsv(){const m=$("bkMsg");m.textContent="Preparing the list
   saveFile("\ufeff"+head.map(h=>q(h)).join(",")+"\r\n"+rows.join("\r\n"),"ngabi-members-"+new Date().toISOString().slice(0,10)+".csv","text/csv");
   m.textContent="Members list ready: "+ms.length+" rows."}
  catch(e){m.textContent="Could not make the list: "+e.message}}
-async function admin(){const q=await db.collection("members").orderBy("created","desc").get();
- const cs={},ad={};try{(await db.collection("contacts").get()).forEach(z=>cs[z.id]=z.data());(await db.collection("addresses").get()).forEach(z=>ad[z.id]=z.data())}catch(e){}
+let admFilter="pending";
+async function admin(){
  let enq="";try{enq=((await db.collection("public").doc("contact").get()).data()||{}).email||""}catch(e){}
- const nd=p=>(p||"").replace(/\D/g,"").replace(/^0/,"256"),pc={},nc={},nk=d=>(d.firstName+d.lastName+d.dob).toLowerCase().replace(/[^a-z0-9]/g,"");
- q.docs.forEach(x=>{const d=x.data(),p=nd((cs[x.id]||d).phone);if(p)(pc[p]=pc[p]||[]).push(x.id);(nc[nk(d)]=nc[nk(d)]||[]).push(x.id)});
- const dupTxt=(id,d)=>{const p=nd((cs[id]||d).phone);return((p&&pc[p].length>1)||nc[nk(d)].length>1)?'<br><b class="err">Possible duplicate: same phone number, or same name and birth date</b>':""};
- $("tAdm").innerHTML='<div class="msg"><b>Enquiry email</b> (shown in the footer for people with questions)<br><input id="enq" type="email" value="'+esc(enq||CONTACT_EMAIL)+'"><button id="enqSave">Save email</button></div>'+'<div id="repBox"></div><div id="bkBox" class="msg"></div>'+"<h2>Admin: all members</h2>"+q.docs.map(x=>{const d=x.data();return`<div class="mem"><img src="${d.photo}" alt=""><div><b>${esc(d.firstName)} ${esc(d.lastName)}</b> (${esc(d.clan)}) &middot; ${badge(d.status)}${d.role=="chief"?" &middot; CHIEF of "+esc(d.subclan):""}${d.deceased?" &middot; PASSED AWAY":""}<br><span class="mut">${esc((cs[x.id]||d).email)} &middot; ${esc((cs[x.id]||d).phone)}${(cs[x.id]||d).phone?` (<a href="https://wa.me/${esc(((cs[x.id]||d).phone).replace(/\D/g,""))}">WhatsApp</a>)`:""} &middot; address: ${esc((ad[x.id]||{}).text)||"-"} &middot; father clan: ${esc(d.fatherClan)||"-"} / grandfather: ${esc(d.grandfatherClan)||"-"}<br>${esc(d.why)}${dupTxt(x.id,d)}</span><br><button data-a="approved" data-i="${x.id}">Approve</button> <button class="alt" data-a="rejected" data-i="${x.id}">Reject</button> <button class="alt" data-a="${d.deceased?"alive":"deceased"}" data-i="${x.id}">${d.deceased?"Mark alive":"Mark deceased"}</button> <button class="alt" data-a="delete" data-i="${x.id}">Delete</button> <button class="alt" data-a="death" data-i="${x.id}">Death date</button> <button class="alt" data-a="kids" data-i="${x.id}">Children</button><div id="kx_${x.id}"></div></div></div>`}).join("");
+ $("tAdm").innerHTML='<div class="msg"><b>Enquiry email</b> (shown in the footer for people with questions)<br><input id="enq" type="email" value="'+esc(enq||CONTACT_EMAIL)+'"><button id="enqSave">Save email</button></div>'+'<div id="repBox"></div><div id="bkBox" class="msg"></div><div class="msg"><b>Search index</b><br><span class="mut">Needed once for members who registered before search was added.</span><br><button class="alt" id="rebuild">Rebuild search index</button> <span id="rbMsg" class="mut"></span></div><h2>Admin: members</h2><div class="row"><select id="af"><option value="pending">Waiting for approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><input id="aq" placeholder="Search by name or clan"></div><div id="amList"></div><div id="amMsg" class="mut"></div><button class="alt hide" id="amMore">Load more</button>';
  adminExtras();$("enqSave").onclick=async()=>{const v=$("enq").value.trim();try{await db.collection("public").doc("contact").set({email:v});$("contact").textContent=v||CONTACT_EMAIL;$("contact").href="mailto:"+(v||CONTACT_EMAIL);dlgAlert("Saved.")}catch(e){dlgAlert("Not saved: "+e.message)}};
- $("tAdm").querySelectorAll("button[data-a]").forEach(b=>b.onclick=async()=>{const r=db.collection("members").doc(b.dataset.i);try{const a=b.dataset.a;if(a=="kids"){const box=$("kx_"+b.dataset.i),col=db.collection("kids").doc(b.dataset.i).collection("items");const show=async()=>{const q=await col.get();box.innerHTML=q.empty?'<span class="mut">No children registered.</span>':q.docs.map(z=>{const k=z.data();return`<div>${esc(k.name)} ${k.dob?fmtD(k.dob):""}${k.deceased?` (passed away) <button class="alt" data-u="${z.id}">Undo</button>`:""} <button class="alt" data-x="${z.id}">Delete</button></div>`}).join("");box.querySelectorAll("[data-u]").forEach(u=>u.onclick=async()=>{await col.doc(u.dataset.u).update({deceased:false,deathDate:""});show()});box.querySelectorAll("[data-x]").forEach(u=>u.onclick=async()=>{if(await dlgConfirm("Delete this child?")){await col.doc(u.dataset.x).delete();show()}})};await show();return}if(a=="death"){const t=await dlgPrompt("Death date: type YYYY, MM/YYYY or DD/MM/YYYY. Leave empty to clear.");if(t===null)return;const x=t.trim();let dd="";if(/^\d{4}$/.test(x))dd=x;else if(/^\d\d\/\d{4}$/.test(x))dd=x.slice(3)+"-"+x.slice(0,2);else if(/^\d\d\/\d\d\/\d{4}$/.test(x))dd=x.slice(6)+"-"+x.slice(3,5)+"-"+x.slice(0,2);else if(x)return dlgAlert("Use YYYY, MM/YYYY or DD/MM/YYYY.");await r.update(dd?{deathDate:dd,deceased:true}:{deathDate:""});return admin()}if(a=="delete"){if(!await dlgConfirm("Delete this registration permanently?"))return;const bt=db.batch();bt.delete(r);bt.delete(db.collection("addresses").doc(b.dataset.i));bt.delete(db.collection("contacts").doc(b.dataset.i));bt.delete(db.collection("access").doc(b.dataset.i));await bt.commit();return admin()}await(a=="deceased"?r.update({deceased:true}):a=="alive"?r.update({deceased:false}):r.update({status:a}))}catch(e){dlgAlert("Not saved: "+e.message)}admin()})}
+ const bindAdm=()=>$("tAdm").querySelectorAll("button[data-a]:not([data-bound])").forEach(b=>{b.dataset.bound=1;b.onclick=async()=>{const r=db.collection("members").doc(b.dataset.i);try{const a=b.dataset.a;if(a=="link"){const g=await db.collection("links").doc(b.dataset.i).get();if(!g.exists){dlgAlert("This member has no father link.");return}const l=g.data();if(await dlgConfirm("Remove this link: "+l.childName+" has father "+l.fatherName+" ("+l.status+")?")){await db.collection("links").doc(b.dataset.i).delete();dlgAlert("Link removed.")}return}if(a=="kids"){const box=$("kx_"+b.dataset.i),col=db.collection("kids").doc(b.dataset.i).collection("items");const show=async()=>{const q=await col.get();box.innerHTML=q.empty?'<span class="mut">No children registered.</span>':q.docs.map(z=>{const k=z.data();return`<div>${esc(k.name)} ${k.dob?fmtD(k.dob):""}${k.deceased?` (passed away) <button class="alt" data-u="${z.id}">Undo</button>`:""} <button class="alt" data-x="${z.id}">Delete</button></div>`}).join("");box.querySelectorAll("[data-u]").forEach(u=>u.onclick=async()=>{await col.doc(u.dataset.u).update({deceased:false,deathDate:""});show()});box.querySelectorAll("[data-x]").forEach(u=>u.onclick=async()=>{if(await dlgConfirm("Delete this child?")){await col.doc(u.dataset.x).delete();show()}})};await show();return}if(a=="death"){const t=await dlgPrompt("Death date: type YYYY, MM/YYYY or DD/MM/YYYY. Leave empty to clear.");if(t===null)return;const x=t.trim();let dd="";if(/^\d{4}$/.test(x))dd=x;else if(/^\d\d\/\d{4}$/.test(x))dd=x.slice(3)+"-"+x.slice(0,2);else if(/^\d\d\/\d\d\/\d{4}$/.test(x))dd=x.slice(6)+"-"+x.slice(3,5)+"-"+x.slice(0,2);else if(x)return dlgAlert("Use YYYY, MM/YYYY or DD/MM/YYYY.");await r.update(dd?{deathDate:dd,deceased:true}:{deathDate:""});return admin()}if(a=="delete"){if(!await dlgConfirm("Delete this registration permanently?"))return;const bt=db.batch();bt.delete(r);bt.delete(db.collection("addresses").doc(b.dataset.i));bt.delete(db.collection("contacts").doc(b.dataset.i));bt.delete(db.collection("access").doc(b.dataset.i));await bt.commit();return admin()}await(a=="deceased"?r.update({deceased:true}):a=="alive"?r.update({deceased:false}):r.update({status:a}))}catch(e){dlgAlert("Not saved: "+e.message)}admin()}});
+ let aLast=null,aTimer=null;
+ const nd=p=>(p||"").replace(/\D/g,"").replace(/^0/,"256"),nk=d=>(d.firstName+d.lastName+d.dob).toLowerCase().replace(/[^a-z0-9]/g,"");
+ const admRow=(x,c,a,dup)=>{const d=x.data();return`<div class="mem"><img src="${d.photo}" alt=""><div><b>${esc(d.firstName)} ${esc(d.lastName)}</b> (${esc(d.clan)}) &middot; ${badge(d.status)}${d.role=="chief"?" &middot; CHIEF of "+esc(d.subclan):""}${d.deceased?" &middot; PASSED AWAY":""}<br><span class="mut">${esc(c.email)} &middot; ${esc(c.phone)}${c.phone?` (<a href="https://wa.me/${esc(String(c.phone).replace(/\D/g,""))}">WhatsApp</a>)`:""} &middot; address: ${esc(a.text)||"-"} &middot; father clan: ${esc(d.fatherClan)||"-"} / grandfather: ${esc(d.grandfatherClan)||"-"}<br>${esc(d.why)}${dup}</span><br><button data-a="approved" data-i="${x.id}">Approve</button> <button class="alt" data-a="rejected" data-i="${x.id}">Reject</button> <button class="alt" data-a="${d.deceased?"alive":"deceased"}" data-i="${x.id}">${d.deceased?"Mark alive":"Mark deceased"}</button> <button class="alt" data-a="delete" data-i="${x.id}">Delete</button> <button class="alt" data-a="death" data-i="${x.id}">Death date</button> <button class="alt" data-a="kids" data-i="${x.id}">Children</button> <button class="alt" data-a="link" data-i="${x.id}">Father link</button><div id="kx_${x.id}"></div></div></div>`};
+ const admLoad=async reset=>{
+  const f=$("af").value,words=$("aq").value.trim().toLowerCase().split(/\s+/).filter(Boolean);admFilter=f;
+  if(reset){aLast=null;$("amList").innerHTML="";$("amMsg").textContent="Loading..."}
+  let q=db.collection("members").where("status","==",f);
+  if(words.length)q=q.where("tokens","array-contains",key(words[0]));
+  if(aLast)q=q.startAfter(aLast);
+  try{const sn=await q.limit(25).get();
+   const rows=await Promise.all(sn.docs.map(async x=>{const d=x.data();let c={},a={},dup="";
+    try{c=(await db.collection("contacts").doc(x.id).get()).data()||{}}catch(e){}
+    try{a=(await db.collection("addresses").doc(x.id).get()).data()||{}}catch(e){}
+    if(f=="pending"){try{let n=0;if(c.phone)n=(await db.collection("contacts").where("phone","==",c.phone).limit(3).get()).size-1;
+     const same=d.dob?(await db.collection("members").where("dob","==",d.dob).where("tokens","array-contains",key(d.firstName||"")).limit(5).get()).docs.filter(z=>z.id!=x.id&&nk(z.data())==nk(d)).length:0;
+     if(n>0||same>0)dup='<br><b class="err">Possible duplicate: same phone number, or same name and birth date</b>'}catch(e){}}
+    return admRow(x,c,a,dup)}));
+   $("amList").insertAdjacentHTML("beforeend",rows.join(""));
+   if(sn.docs.length)aLast=sn.docs[sn.docs.length-1];
+   $("amMore").classList.toggle("hide",sn.size<25);$("amMsg").textContent=$("amList").children.length?"":"No members here.";bindAdm()}
+  catch(e){$("amMsg").innerHTML=idxHelp(e)}};
+ $("af").value=admFilter;$("af").onchange=()=>admLoad(true);$("aq").oninput=()=>{clearTimeout(aTimer);aTimer=setTimeout(()=>admLoad(true),400)};$("amMore").onclick=()=>admLoad(false);
+ $("rebuild").onclick=async()=>{if(!await dlgConfirm("Rebuild the search index for all members? This reads every member once."))return;
+  try{const sn=await db.collection("members").get();let n=0,c=0,bt=db.batch();
+   for(const x of sn.docs){const d=x.data();bt.update(db.collection("members").doc(x.id),{tokens:tokenize(d.firstName,d.lastName,d.clan,d.otherNames)});c++;n++;if(c==400){await bt.commit();bt=db.batch();c=0}}
+   if(c)await bt.commit();$("rbMsg").textContent="Done: "+n+" members."}catch(e){$("rbMsg").textContent="Not saved: "+e.message}};
+ admLoad(true)}
 
 startLang();
 </script></body></html>
